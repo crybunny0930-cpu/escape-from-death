@@ -6732,7 +6732,7 @@ function svMenu(){try{const ap=document.getElementById("app");if(!ap)return;cons
  const put=(id,k)=>{const t=document.getElementById(id);if(t&&!t.querySelector(".mart"))t.insertAdjacentHTML("afterbegin",`<i class="mart mart-${k}">${SVART[k]}</i>`)};
  put("m1","map");put("m3","radio");put("m4","crate");put("m2","tags");
  const h=ap.querySelector(".mhub .hht");if(h&&!h.querySelector(".mlamp"))h.insertAdjacentHTML("afterbegin",`<i class="mlamp">${SVART.lamp}</i>`);
- const sm=ap.querySelector(".mhub .hht small");if(sm&&!sm.dataset.sv){sm.dataset.sv=1;sm.textContent="생존자 임시 거점 · ESCAPE FROM DEATH · 빌드 1202-2355"}
+ const sm=ap.querySelector(".mhub .hht small");if(sm&&!sm.dataset.sv){sm.dataset.sv=1;sm.textContent="생존자 임시 거점 · ESCAPE FROM DEATH · 빌드 1203-0005"}
  const ev=ap.querySelector(".evw");if(ev&&!ev.querySelector(".rdgrill"))ev.insertAdjacentHTML("afterbegin",`<i class="rdgrill"></i><i class="rdknob"></i><span class="rdlbl">무전 수신 · 소식</span>`)}catch(e){console.error(e)}}
 {const _r6=render;render=function(){const r=_r6.apply(this,arguments);svMenu();return r}}
 {const _db=docDecor;docDecor=function(){const r=_db.apply(this,arguments);try{if(mode=="menu")docBg(true)}catch(_){}return r}}
@@ -6827,6 +6827,21 @@ window.addEventListener("pointerup",e=>{const b=bkDownB;bkDownB=null;if(!b||bkOv
 window.addEventListener("keydown",e=>{if(e.key!=="Escape"||bkOvN()||mode=="menu"||mode=="battle")return;const b=bkBtnOf();if(b){e.preventDefault();b.click()}});
 // 캐릭터 목록 「뒤로」: 화면 그리기가 중간에 실패해 버튼에 동작이 안 붙었어도 메인 메뉴로
 document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("#bk");if(!b||mode!="chars")return;if(typeof b.onclick=="function")return;e.preventDefault();try{wipeTo(()=>{mode="menu";render()},"#000",1)}catch(err){mode="menu";render()}});
+// ===== 뒤로 버튼 최종 안전장치: 버튼이 다시 그려지든, 위에 투명한 것이 덮여 있든, 버튼 동작이 안 붙었든 상관없이 "버튼 자리를 눌렀다 떼면" 무조건 뒤로 =====
+{let _t=0;
+const vis=o=>{try{const c=getComputedStyle(o);if(c.display=="none"||c.visibility=="hidden"||parseFloat(c.opacity)<.05)return false;const r=o.getBoundingClientRect();if(r.width<4||r.height<4)return false;return (o.textContent||"").trim().length>0||!!o.querySelector("button,input,img,svg,canvas")}catch(_){return true}};
+const find=(x,y)=>{try{if(mode=="battle")return null;const a=document.getElementById("app");if(!a)return null;for(const b of a.querySelectorAll(".tbk,#bk,#ccbk,#eb")){if(b.disabled||!/뒤로|돌아가/.test(b.textContent))continue;const r=b.getBoundingClientRect();if(r.width<4||r.height<4)continue;if(x>=r.left-3&&x<=r.right+3&&y>=r.top-3&&y<=r.bottom+3)return b}}catch(_){}return null};
+const act=e=>{try{const t=Date.now();if(t-_t<600)return;let x=e.clientX,y=e.clientY;if(e.changedTouches&&e.changedTouches[0]){x=e.changedTouches[0].clientX;y=e.changedTouches[0].clientY}if(x==null||y==null)return;const b=find(x,y);if(!b)return;
+ // 진짜로 보이는 팝업이 그 자리에 떠 있으면 건드리지 않음 (보이지 않는 빈 팝업 찌꺼기는 치움)
+ const ovs=[...document.body.children].filter(o=>o.classList&&o.classList.contains("ov"));
+ for(const o of ovs){if(vis(o))return}
+ ovs.forEach(o=>{try{o.remove()}catch(_){}});
+ _t=t;const m0=mode,direct=b.contains(e.target);
+ if(!direct){if(b.id=="bk"&&mode=="chars"&&typeof b.onclick!="function"){try{wipeTo(()=>{mode="menu";render()},"#000",1)}catch(_){mode="menu";render()}}else{try{b.click()}catch(_){}}}
+ // 캐릭터 목록·파티 선택은 0.9초 안에 화면이 안 바뀌었으면(화면 전환 잠금 등) 강제로 메인 메뉴로
+ if(m0=="chars"||m0=="select")setTimeout(()=>{try{if(mode!=m0)return;window.__wp=0;mode="menu";render()}catch(er){try{ddErrShow("뒤로 실패: "+(er&&er.stack?er.stack.split("\n").slice(0,3).join(" / "):er))}catch(_){}}},900)}catch(_){}};
+["pointerup","touchend","mouseup"].forEach(n=>window.addEventListener(n,act,true));
+}
 // 오류를 화면에 표시 (콘솔을 열지 않아도 확인 가능)
 window.ddErrShow=(msg)=>{try{let box=document.getElementById("dderr");if(!box){box=document.createElement("div");box.id="dderr";box.style.cssText="position:fixed;left:10px;bottom:10px;z-index:2147483600;max-width:min(560px,calc(100vw - 20px));background:#3a1512;color:#ffe2dc;border:1px solid #c0473c;border-radius:6px;padding:8px 30px 8px 10px;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;box-shadow:0 6px 20px #000a;white-space:pre-wrap;word-break:break-all";box.innerHTML='<b style="display:block;font:800 12px sans-serif;margin-bottom:3px">⚠ 오류가 났어요 (이 상자를 캡처해서 보내 주세요)</b><div></div><button style="position:absolute;right:4px;top:4px;background:none;border:0;color:#ffb3a8;font-size:16px;cursor:pointer">✕</button>';box.querySelector("button").onclick=()=>box.remove();document.body.appendChild(box)}const d=box.querySelector("div");if(d.children.length>=4)return;const line=document.createElement("div");line.textContent=`[${mode}] `+String(msg).slice(0,300);d.appendChild(line)}catch(_){}};
 window.addEventListener("error",e=>{const m=e.error&&e.error.stack?e.error.stack.split("\n").slice(0,3).join(" / "):(e.message+" @"+(e.lineno||"")+":"+(e.colno||""));if(/ResizeObserver|Script error/i.test(m))return;ddErrShow(m)});
