@@ -6735,7 +6735,7 @@ function svMenu(){try{const ap=document.getElementById("app");if(!ap)return;cons
  const put=(id,k)=>{const t=document.getElementById(id);if(t&&!t.querySelector(".mart"))t.insertAdjacentHTML("afterbegin",`<i class="mart mart-${k}">${SVART[k]}</i>`)};
  put("m1","map");put("m3","radio");put("m4","crate");put("m2","tags");
  const h=ap.querySelector(".mhub .hht");if(h&&!h.querySelector(".mlamp"))h.insertAdjacentHTML("afterbegin",`<i class="mlamp">${SVART.lamp}</i>`);
- const sm=ap.querySelector(".mhub .hht small");if(sm&&!sm.dataset.sv){sm.dataset.sv=1;sm.textContent="생존자 임시 거점 · ESCAPE FROM DEATH · 빌드 1203-2330"}
+ const sm=ap.querySelector(".mhub .hht small");if(sm&&!sm.dataset.sv){sm.dataset.sv=1;sm.textContent="생존자 임시 거점 · ESCAPE FROM DEATH · 빌드 1203-2350"}
  const ev=ap.querySelector(".evw");if(ev&&!ev.querySelector(".rdgrill"))ev.insertAdjacentHTML("afterbegin",`<i class="rdgrill"></i><i class="rdknob"></i><span class="rdlbl">무전 수신 · 소식</span>`)}catch(e){console.error(e)}}
 {const _r6=render;render=function(){const r=_r6.apply(this,arguments);svMenu();return r}}
 {const _db=docDecor;docDecor=function(){const r=_db.apply(this,arguments);try{if(mode=="menu")docBg(true)}catch(_){}return r}}
@@ -7085,7 +7085,7 @@ const CRAFT={id:"tdN",t:"거대 메카 제작",ic:"⚙︎",k:["dgn","myth"],hid:
 // ---- 인카운터 장면 ----
 const SN=(id,t,d,o)=>({id,t,ic:"⚙︎",k:["dgn"],hid:1,n:{s:{d,o}}});
 const ENCS=[CRAFT,
-{id:"td0",t:"강철의 거신",ic:"⚙︎",k:["dgn","myth"],once:1,cond:()=>!ef("td"),w:f=>(f>=3?5:0)*2.5,n:{s:{d:PLC("폐허가 된 공업 지대")+"녹슨 굴뚝과 멈춘 컨베이어 벨트 사이, 누군가 거대한 기계 설비를 살피고 있다. 공구 벨트를 두른 남자가 생존자들을 돌아본다.<br><br>"+J(L("튜르듀스","흠…… 예상보다 상태가 좋지 않군."),L("생존자","이 정도면 사용할 수 있는 설비가 별로 없어 보이는데?"),L("튜르듀스","걱정할 필요 없어! 고장 난 기계도 적절히 손보면 쓸 수 있지!"),L("생존자","그렇게 간단한 문제인가?"),L("튜르듀스","하하! 기계공학의 기본은 응용이라고! 자, 안으로 들어가 보자고!"))+"<br><br>그는 이 공장에서 <b>이족보행 거대 메카</b>를 만들 생각이라고 한다.",o:[
+{id:"td0",t:"강철의 거신",ic:"⚙︎",k:["dgn","myth"],once:1,cond:()=>!ef("td"),w:f=>f>=3?2:0,n:{s:{d:PLC("폐허가 된 공업 지대")+"녹슨 굴뚝과 멈춘 컨베이어 벨트 사이, 누군가 거대한 기계 설비를 살피고 있다. 공구 벨트를 두른 남자가 생존자들을 돌아본다.<br><br>"+J(L("튜르듀스","흠…… 예상보다 상태가 좋지 않군."),L("생존자","이 정도면 사용할 수 있는 설비가 별로 없어 보이는데?"),L("튜르듀스","걱정할 필요 없어! 고장 난 기계도 적절히 손보면 쓸 수 있지!"),L("생존자","그렇게 간단한 문제인가?"),L("튜르듀스","하하! 기계공학의 기본은 응용이라고! 자, 안으로 들어가 보자고!"))+"<br><br>그는 이 공장에서 <b>이족보행 거대 메카</b>를 만들 생각이라고 한다.",o:[
  {t:"튜르듀스를 따라 공장 안으로 들어간다",hs:"미니 던전 「강철의 거신」 (8구역 · 갈림길) · 제작에 성공하면 캐릭터 「튜르듀스」 합류 · 신화 「강철의 거신 설계도」",ok:()=>{ef("td",1);return {x:"생존자들은 튜르듀스를 따라 녹슨 철문 안으로 들어섰다.",dg:"steel"}}},
  {t:"지금은 이동을 계속한다",hs:"던전 보류 (다음 인카운터에서 다시 등장할 수 있음)",ok:()=>"생존자들은 공장의 위치를 지도에 표시해 두었다."}]}}},
 SN("tdB","작업장 입구",PLC("B. 작업장 입구")+"튜르듀스가 녹슨 제어반을 두드리며 공장 설비 상태를 확인한다.<br><br>"+J(L("튜르듀스","좋아, 계획을 설명하지. 메카에 꼭 필요한 건 세 가지야. 몸을 지탱할 <b>프레임</b>, 움직일 <b>동력 장치</b>, 그리고 조종할 <b>제어 코어</b>."),L("생존자","어디서 구하면 되지?"),L("튜르듀스","프레임은 중앙 조립 구역에 있어. 동력은 발전 시설이나 동력실, 제어 코어는 제어실이지. 부품 보관소 쪽으로 가면 범용 부품을 넉넉히 챙길 수 있고."),L("튜르듀스","장갑판이나 보안 시스템은 없어도 되지만, 있으면 완성도가 올라가!"))+"<br><br>이제 <b>부품 보관소</b>(전투 · 범용 부품)와 <b>발전 시설</b>(동력 · 인카운터) 가운데 한 곳을 고를 수 있다.",[
@@ -7110,7 +7110,7 @@ SN("tdL","제어실",PLC("L. 제어실")+"공장 설비를 원격으로 다루�
 SN("tdM","최종 정비 구역",PLC("M. 최종 정비 구역")+"튜르듀스가 모아 온 부품들을 바닥에 늘어놓고 하나씩 점검한다.<br><br>"+J(L("튜르듀스","좋아…… 이제 마지막 단계만 남았군."),L("생존자","필요한 부품은 전부 모인 건가?"),L("튜르듀스","완벽하다고 할 수는 없지만, 이 정도면 도전해볼 만해!"),L("생존자","실패할 가능성도 있다는 말이군."),L("튜르듀스","기계 제작에 실패 가능성이 없을 리가 있나! 하지만 포기할 생각은 없어!"),L("생존자","그럼 시작하자고."),L("튜르듀스","좋아! 인류의 새로운 역사를 만들어보자고!"))+"<br><br><small>핵심 부품(프레임 · 동력 장치 · 제어 코어)이 부족하면 제작 성공률이 크게 낮아진다. 다음 구역에서 제작 판정을 한다.</small>",[
  {t:"마지막 점검을 마친다",hs:"다음: 거대 메카 제작 (성공률은 지도 아래에 표시)",ok:()=>"모든 부품의 점검이 끝났다. 이제 조립을 시작할 차례다."}])];
 for(const e of ENCS){e._wt=1;const i=ENC.findIndex(x=>x.id===e.id);if(i>=0)ENC[i]=e;else ENC.push(e)}
-Object.assign(ENCSUM,{td0:"4층부터 등장. 기술자 튜르듀스와 함께 폐공장 미니 던전 「강철의 거신」(8구역 · 갈림길)에 들어갑니다. 지나는 시설에서 복구 · 해체를 고르며 프레임 · 동력 장치 · 제어 코어 등 부품을 모으고, 마지막에 모은 부품에 따라 정해지는 확률로 거대 메카 제작을 시도합니다. 성공하면 캐릭터 「튜르듀스」 합류(캐주얼 설정을 바꾸지 않고 탈출하면 영구 해금)와 신화 「강철의 거신 설계도」, 실패하면 신화 「멈춰 선 거신의 심장」을 얻습니다."});
+Object.assign(ENCSUM,{td0:"4층부터 일반 인카운터 뽑기에서 낮은 확률로 등장(그 외 방법으로는 입장 불가). 기술자 튜르듀스와 함께 폐공장 미니 던전 「강철의 거신」(8구역 · 갈림길)에 들어갑니다. 지나는 시설에서 복구 · 해체를 고르며 프레임 · 동력 장치 · 제어 코어 등 부품을 모으고, 마지막에 모은 부품에 따라 정해지는 확률로 거대 메카 제작을 시도합니다. 성공하면 캐릭터 「튜르듀스」 합류(캐주얼 설정을 바꾸지 않고 탈출하면 영구 해금)와 신화 「강철의 거신 설계도」, 실패하면 신화 「멈춰 선 거신의 심장」을 얻습니다."});
 
 // 탈출 성공 시 해금
 {const _mw=window.mythWin;window.mythWin=function(){let h="";try{h=_mw()||""}catch(_){}try{if(G&&G.tdP&&!unlHas("ch:td")){if(!ccIsDef(G.cfg))h+=`<p class="mywin" style="color:#ff6b5e;text-align:center">캐릭터 「튜르듀스」: 캐주얼 설정을 바꾸고 탈출해서 해금되지 않았습니다. 설정을 바꾸지 않고 「강철의 거신」 제작에 성공한 뒤 탈출하면 해금됩니다.</p>`;else{unlAdd("ch:td");try{const a=window.__acA();if(!a.own.includes("튜르듀스")){a.own.push("튜르듀스");window.__acSave()}}catch(e){console.error(e)}G.tdP=0;h+=`<p class="mywin" style="color:#c9b27a;text-align:center;font-weight:700">새 캐릭터 「튜르듀스」 영구 해금! 이제 캐릭터 선택에서 고를 수 있습니다.</p>`}}}catch(_){}return h}}
