@@ -1366,13 +1366,13 @@ const zD=(z,n,sub)=>(z.sub||z.camOn)?0:Math.max(1,Math.round(n*(z.bc>0?1-ZT[z.k]
 const zImm=z=>{const T=ZT[z.k];if(!T)return;if(z.camOn){z.stun=z.burn=z.ign=z.po=z.hunt=z.blind=z.bty=z.vuT=z.wkT=z.fr=0}if(T.ns||T.mi)z.stun=0;if(T.nbn)z.burn=0;if(T.ai||T.imm){z.bldZ=z.bldN=z.obl=z.csN=0;z.stun=z.burn=z.ign=z.po=z.hunt=z.blind=z.bty=z.vuT=z.wkT=z.fr=0;if(B&&B.duel===z.id)B.duel=0}if(T.nb||T.mi)z.blind=0;if(T.mi)z.fr=0};
 const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
 let B=null;
-const alive=()=>B.zs.filter(z=>z.hp>0&&!(z.hide>0)&&!(z.k=="du"&&!duOut(z))).sort((a,b)=>a.d-b.d||a.id-b.id);
+const alive=()=>B.zs.filter(z=>z.hp>0&&!(z.hide>0)&&!(z.k=="du"&&!duOut(z))&&!(B.rgv!=null&&z.d>B.rgv+(window.rgBonus?rgBonus(z,B.rgP):0))).sort((a,b)=>a.d-b.d||a.id-b.id);
 const front=(k=1)=>{const a=alive(),t=a.find(z=>z.id===B.tg);return t?[t,...a.filter(z=>z!==t)].slice(0,k):a.slice(0,k)};
 const mult=i=>(B.bf&&B.bf[i!=null?i:act()]||[]).reduce((p,b)=>p+(b.m-1),1)+itN("atk")*.08+(G.sv.some(s=>s.n=="레이븐"&&s.hp>0&&PO("레이븐"))?.2:0);
 const actor=()=>B&&B.ph=="player"?act():null;
 const stat=(k,v,i)=>{if(i==null||!B||!B.st||!B.st[i])return;B.st[i][k]+=v;if(G&&G.st&&G.st[i])G.st[i][k]+=v};
 const AMD={p:["관통탄","am_p","이번 턴 동안 총기 공격이 적의 총알 피해 감소를 30% 더 무시합니다."],i:["소이탄","am_i","이번 턴 동안 총기 공격에 맞은 적에게 화상 2턴을 부여합니다."],m:["표식탄","am_m","이번 턴 동안 총기 공격에 맞은 적에게 취약 10%를 1턴 부여합니다."]},AMK=["p","i","m"];
-const amGive=(i,t)=>{if(i==null||i<0||!G.sv[i]||G.sv[i].hp<=0||!AMD[t]||!gunU(i))return;const d=AMD[t];B.bf[i]=B.bf[i].filter(b=>b.k!=d[1]);putBuff(i,{n:d[0],k:d[1],t:1,m:1,v:"탄",d:d[2],src:B.cs});stat("buf",1,actor())};
+const amGive=(i,t)=>{if(i==null||i<0||!G.sv[i]||G.sv[i].hp<=0||!AMD[t]||!gunU(i))return;try{window.v271AmFx&&v271AmFx(i,t)}catch(_){}const d=AMD[t];B.bf[i]=B.bf[i].filter(b=>b.k!=d[1]);putBuff(i,{n:d[0],k:d[1],t:1,m:1,v:"탄",d:d[2],src:B.cs});stat("buf",1,actor())};
 const amHas=i=>{const a=gunU(i)?(B.bf[i]||[]):[];return{p:a.some(b=>b.k=="am_p"),i:a.some(b=>b.k=="am_i"),m:a.some(b=>b.k=="am_m")}};
 const amRand=(i,n)=>{[...AMK].sort(()=>Math.random()-.5).slice(0,n||1).forEach(t=>amGive(i,t))};
 const wmOn=()=>PO("윌리엄")&&G.sv.some(s=>s.n=="윌리엄"&&s.hp>0); const wmEff=i=>wmOn()&&i!=null&&i>=0&&gunU(i);
@@ -1478,7 +1478,7 @@ const healOne=(i,n)=>{const s=G.sv[i];if(!s||s.hp<=0)return 0;const b=s.hp;s.hp=
 function rvInj(){const al=G.sv.map((s,k)=>k).filter(k=>G.sv[k].hp>0).sort((a,b)=>G.sv[a].hp/G.sv[a].max-G.sv[b].hp/G.sv[b].max),i=al[0];if(i==null)return;const s=G.sv[i];if(s.hp/s.max<=.5){const b=s.hp;s.hp=s.max;stat("heal",s.hp-b,actor());s.hf=(s.hf||0)+s.hp-b;(B.fxT=B.fxT||[]).push(i);B.en[i]=Math.min(B.emax[i],B.en[i]+2);addBuffOne(i,30,1)}else{healOne(i,30);B.en[i]=Math.min(B.emax[i],B.en[i]+1)}}
 function polE(i){try{if(i!=null)wmTurn(i)}catch(_){}try{if(i!=null&&G.sv[i]&&G.sv[i].n=="라이언"&&G.sv[i].hp>0&&PO("라이언")&&lionN(i)<9){lionSet(i,lionN(i)+1);B.m+=" (사자의 숨결! 탄환 +1)"}}catch(_){}try{if(i==null||!G.sv[i]||G.sv[i].n!="폴트"||!PO("폴트")||G.sv[i].hp<=0||Math.random()>=.35||B.en[i]>=B.emax[i])return;B.en[i]=Math.min(B.emax[i],B.en[i]+1);B.m+=" (쓰레기 수집! 에너지 +1)"}catch(_){}}
 function passiveRound(){if(PO("이사벨")&&G.sv.some(s=>s.n=="이사벨"&&s.hp>0))G.sv.forEach(s=>{if(s.hp>0&&s.hp/s.max<=.4)s.sh=Math.min(s.hp,Math.max(s.sh,10+Math.round(cur*1.2)))})}
-function endTurnFx(){const bi=G.sv.findIndex(s=>s.n=="브라이언");if(bi>=0&&G.sv[bi].hp>0&&PO("브라이언")&&!(B.atk||{})[bi]){const f=B.bf[bi].find(b=>b.k=="focus"),n=3,o={n:"집중",k:"focus",n2:n,t:99,m:1.3,v:"+30%",d:"공격 카드를 쓰지 않아 피해 +30%. 공격 카드를 쓰면 사라집니다.",src:"집중"};if(f)Object.assign(f,o);else B.bf[bi].push(o)}
+function endTurnFx(){const bi=G.sv.findIndex(s=>s.n=="브라이언");if(bi>=0&&G.sv[bi].hp>0&&PO("브라이언")&&!(B.atk||{})[bi]){const f=B.bf[bi].find(b=>b.k=="focus"),n=3,o={n:"집중",k:"focus",n2:n,t:99,m:1.3,v:"+30%",d:"공격 카드를 쓰지 않아 피해 +30%, 사거리 +1. 공격 카드를 쓰면 사라집니다.",src:"집중"};if(f)Object.assign(f,o);else B.bf[bi].push(o)}
 B.bf.forEach((a,i)=>{if(G.sv[i].hp<=0)return;let e=0;a.forEach(b=>{if(b.k=="mad")e+=1;if(b.k=="adr")e+=1});if(e)B.en[i]=Math.min(B.emax[i],B.en[i]+e)})}
 // 카드: o=소유 생존자(null=공용)
 const C={
@@ -1546,8 +1546,9 @@ else if(c=="b")addBuffAll(x,y);
 else if(c=="wg"){const k=allyT(),a=act();amGive(k,x);if(k!==a)amGive(a,x)}
 else if(c=="et")enGive(allyT(),x);else if(c=="ab"){const k=allyT();if(k>=0)addBuffOne(k,x,y)}
 else if(c=="e2")allyN(2).forEach(i=>enGive(i,x));else if(c=="wr2")allyN(2).forEach(i=>amRand(i,1));
-else if(c=="wx")amRand(allyT(),Math.min(3,Math.max(1,B.xs||1)));
-else if(c=="wa"){G.sv.forEach((p,i)=>{if(p.hp>0)AMK.forEach(q=>amGive(i,q))})}
+else if(c=="wx"){const k=allyT(),n=Math.min(3,Math.max(1,B.xs||1));if(B.ammoPick&&B.ammoPick.length)B.ammoPick.slice(0,n).forEach(t=>amGive(k,t));else amRand(k,n)}
+else if(c=="ml"){const t0=front(1)[0];B.t0=t0;if(t0){const rw=zRow(t0);T=[t0,...alive().filter(z=>z!==t0&&zRow(z)==rw)].slice(0,y);T.forEach(z=>hit(z,x));B.hit.push(...T.map(z=>z.id))}}
+else if(c=="wa"){const L=B.ammoPick&&B.ammoPick.length?B.ammoPick:AMK;G.sv.forEach((p,i)=>{if(p.hp>0)L.forEach(q=>amGive(i,q))})}
 else if(c=="cda")B.cdAll=1;
 else if(c=="e"){const a=act();B.en[a]=Math.min(B.emax[a],B.en[a]+x)}
 else if(c=="k"){T=front(x);T.forEach(z=>kill(z,y,w));B.hit.push(...T.map(z=>z.id))}
@@ -1573,10 +1574,10 @@ else if(c=="sf"){front(x).forEach(z=>{z.stun=Math.max(z.stun||0,y)})}
 else if(c=="dc"){const t0=front(1)[0];B.t0=t0;if(t0){T=alive().filter(z=>z.d==t0.d);T.forEach(z=>hit(z,x));B.hit.push(...T.map(z=>z.id))}}
 else if(c=="hunt"){const Lh=y=="t0"?(B.t0?[B.t0]:[]):T;Lh.forEach(z=>z.hunt=(z.hunt||0)+x)}
 else if(c=="fr")T.forEach(z=>frac(z,x));
-else if(c=="foc"){const a=act();B.bf[a]=B.bf[a].filter(b=>b.k!="focus");B.bf[a].push({n:"집중",k:"focus",n2:3,t:99,m:1.3,v:"+30%",d:"공격 카드를 쓰지 않아 피해 +30%. 공격 카드를 쓰면 사라집니다.",src:B.cs})}
+else if(c=="foc"){const a=act();B.bf[a]=B.bf[a].filter(b=>b.k!="focus");B.bf[a].push({n:"집중",k:"focus",n2:3,t:99,m:1.3,v:"+30%",d:"공격 카드를 쓰지 않아 피해 +30%, 사거리 +1. 공격 카드를 쓰면 사라집니다.",src:B.cs})}
 else if(c=="po")T.forEach(z=>{skz(z,"po");z.po=Math.min(6+itN("pdur"),(z.po||0)+x+itN("pdur"))});
 else if(c=="rb"){T=shuf(alive()).slice(0,x);T.forEach(z=>burn(z,y));B.hit.push(...T.map(z=>z.id))}
-else if(c=="bcell"){const t0=B.t0||T[0];if(t0){T=alive().filter(z=>z.d==t0.d);T.forEach(z=>burn(z,x))}}
+else if(c=="bcell"){const t0=B.t0||T[0];if(t0){T=alive().filter(z=>Math.abs(z.d-t0.d)<=1&&Math.abs(zRow(z)-zRow(t0))<=1);T.forEach(z=>burn(z,x))}}
 else if(c=="ign")T.forEach(z=>{skz(z,"ign");z.ign=Math.max(z.ign||0,x)});
 else if(c=="bl")T.forEach(z=>{skz(z,"blind");z.blind=Math.min(3,(z.blind||0)+x)});
 else if(c=="dx"){T=front(y);const nn=B.xs||2;T.forEach(z=>hit(z,x*nn));B.hit.push(...T.map(z=>z.id))}
@@ -1803,7 +1804,7 @@ zb_rng:zbS('<circle cx="12" cy="12" r="8" fill="none" stroke="#e0a84a" stroke-wi
 zb_spl:zbS('<path d="M12 1l2.5 6 6-2.500-2.500 6 6 2.500-6 2.500 2.500 6-6-2.500L12 23l-2.500-6-6 2.500 2.500-6-6-2.500 6-2.500-2.500-6 6 2.500z" fill="#ff9a3a" stroke="#a04a10" stroke-width="1"/>'),
 zb_en:zbS('<path d="M4 20l5-5M8 12l7-7 4 4-7 7zM14 4l6 6M17 1l6 6" fill="none" stroke="#7ed957" stroke-width="2"/>'),
 zb_fl:zbS('<rect x="5" y="11" width="14" height="10" rx="2" fill="#9a9a8a"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#9a9a8a" stroke-width="2.4"/>')});
-const cardRect=(id,st)=>{if(window.__cs)window.__cs(id);const c=C[id],ow=c.r==null?"공용":c.r<0?"저주":ctm(ROSTER[c.r])+ROSTER[c.r].n;const my=c.rar>=4&&isMy(id);return `<div class="card ${my?"myth":c.r==null?"shared":""} ${my?"":"rr"+c.rar}"><span class="cost">${c.fkx?fkCD(c):c.x?"X":c.c>10?"-":(typeof B!="undefined"&&B&&B.cdAll&&mode=="battle"&&c.rar!=null?Math.max(0,c.c-1):c.c)}</span><span class="o">${ow}${c.rar!=null?" · "+(isMy(id)?"신화":RAR[c.rar]):""}</span><span class="n">${c.n}</span><span class="d">${dH(c)}</span>${st?`<span class="ed" style="color:var(--dim)">${st}</span>`:""}</div>`};
+const cardRect=(id,st)=>{if(window.__cs)window.__cs(id);const c=C[id],ow=c.r==null?"공용":c.r<0?"저주":ctm(ROSTER[c.r])+ROSTER[c.r].n;const my=c.rar>=4&&isMy(id);return `<div class="card ${my?"myth":c.r==null?"shared":""} ${my?"":"rr"+c.rar}"><span class="cost">${c.fkx?fkCD(c):c.x?"X":c.c>10?"-":(typeof B!="undefined"&&B&&B.cdAll&&mode=="battle"&&c.rar!=null?Math.max(0,c.c-1):c.c)}</span>${window.rgBadge?rgBadge(id,-1):""}<span class="o">${ow}${c.rar!=null?" · "+(isMy(id)?"신화":RAR[c.rar]):""}</span><span class="n">${c.n}</span><span class="d">${dH(c)}</span>${st?`<span class="ed" style="color:var(--dim)">${st}</span>`:""}</div>`};
 function fillSel(browse){const r=ROSTER[focusSel],inP=sel.includes(focusSel),ri2=RINFO[focusSel],em=r.em||10,st=r.es!=null?r.es:(r.em||5),P=document.getElementById("selpanel");P.className="cpanel cl2";
 const cards=r.c.concat(Object.keys(window.MYC||{}).filter(k=>window.MYC[k]===focusSel&&C[k])).map(id=>{const c=C[id],lk=isMy(id)&&!mythUnl(id);return `<div class="zc zr${c.rar}${lk?" zlk":""}">${lk?`<div class="zlko" title="해금 방법: 전용 던전 보상으로 얻은 뒤, 캐주얼 설정을 바꾸지 않고 탈출에 성공"><div class="lkt">던전 보상으로 얻고 설정 변경 없이 탈출</div><svg class="chn lkB" viewBox="0 0 200 100" preserveAspectRatio="none"><g class="ch2"><path d="M206 4Q140 62 -6 96"/><path class="hl" d="M206 4Q140 62 -6 96"/></g></svg><div class="lkw"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#b4bac0" stroke-width="2.2"/><rect x="5" y="11" width="14" height="10" rx="2" fill="#5b6166" stroke="#aab0b6" stroke-width="1.5"/><circle cx="12" cy="15.5" r="1.5" fill="#c9ccd0" stroke="none"/><path d="M12 16v2.500" stroke="#c9ccd0" stroke-width="1.500"/></svg></div><svg class="chn lkA" viewBox="0 0 200 100" preserveAspectRatio="none"><g class="ch1"><path d="M-6 4Q60 62 206 96"/><path class="hl" d="M-6 4Q60 62 206 96"/></g></svg><div class="lkw bd"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="#5b6166" stroke="#aab0b6" stroke-width="1.5"/><circle cx="12" cy="15.5" r="1.5" fill="#c9ccd0" stroke="none"/><path d="M12 16v2.500" stroke="#c9ccd0" stroke-width="1.500"/></svg></div><span>신화 카드 · 탈출 성공 시 해금</span></div>`:""}<div class="zkh"><b>${lk?"? ? ?":c.n}</b><em>${RAR[c.rar]}</em><span>${lk?"비용 ?":`비용 ${c.fkx?c.fkx+"+":c.x?"X":c.c>10?"-":c.c}`}</span></div><div class="zcd">${lk?"■■■■ ■■ ■■■■■<br>■■■ ■■■■ ■■ ■■■<br>■■■■ ■■■■■":dH(c)}</div></div>`}).join("");
 P.innerHTML=`<div class="zh"><span class="big2">${ct(r)}</span><div class="zhi"><b class="zn">${r.n}</b><div class="zj">${r.j} · ${ri2.r}${chBadge(focusSel)}</div><div class="zq">${ri2.t.map(x=>`<span class="tag">#${x}</span>`).join(" ")}</div></div></div>
@@ -2109,7 +2110,7 @@ const RINFO=[
 {r:"딜러",t:["서브 딜러","디버퍼"],p:"과장된 악 — 화상 상태 좀비에게 주는 피해 +10%"},
 {r:"딜러",t:["메인딜러"],p:"시작 시 전설 카드를 반드시 1장 들고 시작한다."},
 {r:"딜러",t:["서브딜러","버퍼"],p:"없음"},
-{r:"딜러",t:["메인 딜러"],p:"집중 — 공격 카드를 쓰지 않고 턴을 넘기면 다음 피해량 +30%<br>공격 카드를 쓰면 효과가 사라진다"},
+{r:"딜러",t:["메인 딜러"],p:"집중 — 공격 카드를 쓰지 않고 턴을 넘기면 다음 피해량 +30%, 사거리 +1<br>공격 카드를 쓰면 효과가 사라진다"},
 {r:"서포터",t:["디버퍼","버퍼"],p:"불법 조제 — 본인을 제외한 아군의 시작 에너지 +1<br>미라 자신: 최대 에너지 5, 시작 에너지 2 (턴 종료 후 에너지 +1은 공통)"},
 {r:"탱커",t:["순수 탱커","디버퍼"],p:"방패 방호 — 아군이 공격받을 때 35% 확률로 대신 맞음<br>대신 맞을 때 받는 피해 20% 경감"}];
 RINFO.push(
@@ -2198,7 +2199,7 @@ if(!L.length){const a=pick(al),M=MAPL[ri(a)];if(M){if(f==1)L.push([a,pick(M.e)])
 if(!L.length)return;chatBusy=true;{const sp={sep:f+"층",st:PT||(f==1?"출발":"")};chatLog.push(sp);const el=document.getElementById("chatlog");if(el&&mode=="map")el.insertAdjacentHTML("beforeend",chatHTML(sp))}
 chatPend=L.map(([sv,t])=>({n:sv.n,i:ri(sv),t,r:PB!=null&&ri(sv)===PB?1:0}));runChat(500)}
 function runChat(first){const next=()=>{if(!chatPend.length){chatBusy=false;return}const m=chatPend.shift();chatLog.push(m);if(chatLog.length>60)chatLog.shift();const el=document.getElementById("chatlog");if(el&&mode=="map"){el.querySelectorAll(".cl.typ").forEach(x=>x.remove());el.insertAdjacentHTML("beforeend",chatHTML(m));if(chatPend.length){const q=chatPend[0];el.insertAdjacentHTML("beforeend",`<div class="cl typ${q.r?" r":""}"><span class="ct c${q.i}">${icg(ROSTER[q.i])}</span><div class="cbb"><i></i><i></i><i></i></div></div>`)}el.scrollTop=el.scrollHeight}if(!chatOpen){chatUnread=true;const dt=document.getElementById("chdot");if(dt)dt.style.display="block"}if(mode=="map")saveGame();if(chatPend.length)setTimeout(next,2800);else chatBusy=false};setTimeout(next,first||300)}
-const BUFFD=[["실명","blind","좀비가 25% 확률로 공격하지 못하고 뒤로 물러납니다."],["철조망","wire","지나가는 좀비를 멈춰 세우고 5 피해를 줍니다. 한 칸 전체에 설치되며, 좀비가 걸릴 때마다 내구도가 1 감소합니다. 내구도는 5입니다."],["불타는 철조망","fw","지나가는 좀비를 멈춰 세우고 6 피해와 화상을 줍니다. 한 칸 전체에 설치되며, 좀비가 걸릴 때마다 내구도가 1 감소합니다. 내구도는 10입니다."],["포탑","tur","매 좀비 턴이 시작될 때 가장 앞의 적에게 탄환을 발사합니다. 앞에 적이 여러 마리 있으면 공격을 분산합니다. 턴이 지날 때마다 내구도가 1 감소하며, 내구도는 5입니다."],["중기관포","hv","매 좀비 턴이 시작될 때 가장 앞의 적에게 6 피해를 주는 탄환을 5발 발사합니다. 앞에 적이 여러 마리 있으면 공격을 분산합니다. 턴이 지날 때마다 내구도가 1 감소하며, 내구도는 10입니다."],["수리","rep","철조망과 포탑의 체력을 최대 체력의 20%만큼 회복합니다. 지정된 횟수만큼 반복합니다."],["현상금","bty","대상이 받는 피해가 10% 증가하며, 처치하면 추가 골드를 획득합니다. 중첩 시 피해 증가량이 합산됩니다."],["결투","duel","결투 대상이 받는 피해가 중첩당 10% 증가합니다. 가장 먼저 공격한 적에게 적용됩니다. 결투를 부여한 생존자는 다른 적에게 주는 피해가 중첩당 10% 감소합니다. 최대 4중첩까지 적용됩니다."],["결투 간파","dlf","결투가 4중첩인 상태에서 추가 중첩을 얻으면 결투 간파로 전환됩니다. 대상이 받는 피해가 60% 증가하며, 부여한 생존자는 다른 적에게 주는 피해가 5% 감소합니다."],["독","po","대상은 매 턴 무작위로 1~3 피해를 받습니다. 생존자는 독으로 체력이 1 미만으로 감소하지 않습니다. 불어터진 좀비는 공격에 성공하면 생존자에게 독을 2턴 부여하며, 심해 불어터진 좀비는 5턴 부여합니다."],["발화","ign","화상 피해가 2배로 증가합니다(턴당 4 피해). 잭의 전설 카드로 부여한 발화는 영구히 유지됩니다."],["사냥","hunt","표식이 있는 대상은 받는 피해가 표식 1개당 10% 증가합니다. 피해를 받으면 표식이 사라집니다."],["불씨","ember","불씨를 받은 생존자가 공격한 적에게 화상을 부여합니다. 광역 공격에도 적용됩니다."],["집중","focus","공격 카드를 사용하지 않고 턴을 종료하면 다음 턴에 주는 피해가 30% 증가합니다. 공격 카드를 사용하면 효과가 사라집니다."],["광란","mad","주는 피해가 30% 증가하며, 턴 종료 시 에너지를 1 획득합니다. 공격할 때마다 5% 확률로 다른 아군이 10 피해를 받습니다."],["아드레날린","adr","주는 피해가 45% 증가하며, 턴 종료 시 에너지를 1 획득합니다."],["경고","warn","받는 피해가 20% 감소합니다. 5칸 이내의 적을 공격하면 대상을 1칸 밀어냅니다. 공격 카드를 사용하면 효과가 사라집니다. 중첩되지 않습니다."],["방호","gd","아군이 받는 피해의 90%를 대신 받습니다. 피해를 대신 받으면 효과가 사라집니다. 중첩되지 않습니다."],["전두지휘","cmd","아군 전원의 피해량이 30% 증가합니다. 적을 공격할 때마다 해당 적에게 취약 20%를 부여합니다. 중첩되지 않습니다."],["카운터","cnt","공격받으면 받은 피해의 1.5배를 즉시 되돌려주고 효과가 사라집니다."],["강화","atk","주는 피해가 일정 비율 증가합니다. 여러 번 부여받으면 지속 시간이 각각 적용되며, 증가량은 합산됩니다. 철조망이나 포탑에 부여하면 해당 구조물의 피해량이 증가합니다."],["피해 감소","dr","받는 피해가 일정 비율 감소합니다. 생존자는 여러 번 부여받으면 지속 시간이 각각 적용되고 감소량이 합산되며, 최대 80%까지 적용됩니다. 일부 좀비는 고정된 피해 감소를 가지고 있습니다."],["도발","tn","좀비의 공격이 도발한 생존자에게 집중됩니다."],["방어막","sh","받는 피해를 체력보다 먼저 흡수합니다. 전투가 끝나면 사라집니다."],["마비","stun","좀비는 매 턴 25% 확률로 이동하거나 공격하지 못합니다. 생존자는 마비 상태인 동안 행동하지 못합니다."],["골절","fr","대상이 받는 피해가 10% 증가합니다. 매 턴 25% 확률로 이동하지 못합니다. 생존자는 2턴 동안 주는 피해가 15% 감소합니다."],["화상","burn","대상이 매 턴 2 피해를 받습니다. 생존자는 화상으로 체력이 1 미만으로 감소하지 않습니다."],["취약","vu","대상이 받는 피해가 증가합니다. 중첩 시 증가량이 합산되며, 최대 100%까지 적용됩니다."],["약화","wk","대상의 공격력이 감소합니다. 중첩 시 감소량이 합산되며, 최대 50%까지 적용됩니다."],["크리티컬","crit","15% 확률로 피해가 1.5배가 됩니다. 아이템으로 확률과 배율이 증가합니다."],["표적","tg","지정한 좀비를 단일 대상 공격이 노립니다. 좀비를 클릭해 지정합니다."],["밀어내기","kb","적을 25% 확률로 뒤로 밀어냅니다. 한 칸에는 최대 6마리까지 들어갈 수 있습니다."],["회복","heal","카드로 체력을 회복합니다. 단일 대상 회복은 회복을 받은 생존자에게만 효과가 표시됩니다."],["에너지","en","카드를 사용하는 데 필요한 자원입니다. 턴 종료 후 1씩 충전됩니다."]];
+const BUFFD=[["실명","blind","좀비가 25% 확률로 공격하지 못하고 뒤로 물러납니다."],["철조망","wire","지나가는 좀비를 멈춰 세우고 5 피해를 줍니다. 한 칸 전체에 설치되며, 좀비가 걸릴 때마다 내구도가 1 감소합니다. 내구도는 5입니다."],["불타는 철조망","fw","지나가는 좀비를 멈춰 세우고 6 피해와 화상을 줍니다. 한 칸 전체에 설치되며, 좀비가 걸릴 때마다 내구도가 1 감소합니다. 내구도는 10입니다."],["포탑","tur","매 좀비 턴이 시작될 때 가장 앞의 적에게 탄환을 발사합니다. 앞에 적이 여러 마리 있으면 공격을 분산합니다. 턴이 지날 때마다 내구도가 1 감소하며, 내구도는 5입니다."],["중기관포","hv","매 좀비 턴이 시작될 때 가장 앞의 적에게 6 피해를 주는 탄환을 5발 발사합니다. 앞에 적이 여러 마리 있으면 공격을 분산합니다. 턴이 지날 때마다 내구도가 1 감소하며, 내구도는 10입니다."],["수리","rep","철조망과 포탑의 체력을 최대 체력의 20%만큼 회복합니다. 지정된 횟수만큼 반복합니다."],["현상금","bty","대상이 받는 피해가 10% 증가하며, 처치하면 추가 골드를 획득합니다. 중첩 시 피해 증가량이 합산됩니다."],["결투","duel","결투 대상이 받는 피해가 중첩당 10% 증가합니다. 가장 먼저 공격한 적에게 적용됩니다. 결투를 부여한 생존자는 다른 적에게 주는 피해가 중첩당 10% 감소합니다. 최대 4중첩까지 적용됩니다."],["결투 간파","dlf","결투가 4중첩인 상태에서 추가 중첩을 얻으면 결투 간파로 전환됩니다. 대상이 받는 피해가 60% 증가하며, 부여한 생존자는 다른 적에게 주는 피해가 5% 감소합니다."],["독","po","대상은 매 턴 무작위로 1~3 피해를 받습니다. 생존자는 독으로 체력이 1 미만으로 감소하지 않습니다. 불어터진 좀비는 공격에 성공하면 생존자에게 독을 2턴 부여하며, 심해 불어터진 좀비는 5턴 부여합니다."],["발화","ign","화상 피해가 2배로 증가합니다(턴당 4 피해). 잭의 전설 카드로 부여한 발화는 영구히 유지됩니다."],["사냥","hunt","표식이 있는 대상은 받는 피해가 표식 1개당 10% 증가합니다. 피해를 받으면 표식이 사라집니다."],["불씨","ember","불씨를 받은 생존자가 공격한 적에게 화상을 부여합니다. 광역 공격에도 적용됩니다."],["집중","focus","공격 카드를 사용하지 않고 턴을 종료하면 다음 턴에 주는 피해가 30% 증가하며, 사거리가 1 늘어납니다. 공격 카드를 사용하면 효과가 사라집니다."],["광란","mad","주는 피해가 30% 증가하며, 턴 종료 시 에너지를 1 획득합니다. 공격할 때마다 5% 확률로 다른 아군이 10 피해를 받습니다."],["아드레날린","adr","주는 피해가 45% 증가하며, 턴 종료 시 에너지를 1 획득합니다."],["경고","warn","받는 피해가 20% 감소합니다. 5칸 이내의 적을 공격하면 대상을 1칸 밀어냅니다. 공격 카드를 사용하면 효과가 사라집니다. 중첩되지 않습니다."],["방호","gd","아군이 받는 피해의 90%를 대신 받습니다. 피해를 대신 받으면 효과가 사라집니다. 중첩되지 않습니다."],["전두지휘","cmd","아군 전원의 피해량이 30% 증가합니다. 적을 공격할 때마다 해당 적에게 취약 20%를 부여합니다. 중첩되지 않습니다."],["카운터","cnt","공격받으면 받은 피해의 1.5배를 즉시 되돌려주고 효과가 사라집니다."],["강화","atk","주는 피해가 일정 비율 증가합니다. 여러 번 부여받으면 지속 시간이 각각 적용되며, 증가량은 합산됩니다. 철조망이나 포탑에 부여하면 해당 구조물의 피해량이 증가합니다."],["피해 감소","dr","받는 피해가 일정 비율 감소합니다. 생존자는 여러 번 부여받으면 지속 시간이 각각 적용되고 감소량이 합산되며, 최대 80%까지 적용됩니다. 일부 좀비는 고정된 피해 감소를 가지고 있습니다."],["도발","tn","좀비의 공격이 도발한 생존자에게 집중됩니다."],["방어막","sh","받는 피해를 체력보다 먼저 흡수합니다. 전투가 끝나면 사라집니다."],["마비","stun","좀비는 매 턴 25% 확률로 이동하거나 공격하지 못합니다. 생존자는 마비 상태인 동안 행동하지 못합니다."],["골절","fr","대상이 받는 피해가 10% 증가합니다. 매 턴 25% 확률로 이동하지 못합니다. 생존자는 2턴 동안 주는 피해가 15% 감소합니다."],["화상","burn","대상이 매 턴 2 피해를 받습니다. 생존자는 화상으로 체력이 1 미만으로 감소하지 않습니다."],["취약","vu","대상이 받는 피해가 증가합니다. 중첩 시 증가량이 합산되며, 최대 100%까지 적용됩니다."],["약화","wk","대상의 공격력이 감소합니다. 중첩 시 감소량이 합산되며, 최대 50%까지 적용됩니다."],["크리티컬","crit","15% 확률로 피해가 1.5배가 됩니다. 아이템으로 확률과 배율이 증가합니다."],["표적","tg","지정한 좀비를 단일 대상 공격이 노립니다. 좀비를 클릭해 지정합니다."],["밀어내기","kb","적을 25% 확률로 뒤로 밀어냅니다. 한 칸에는 최대 6마리까지 들어갈 수 있습니다."],["회복","heal","카드로 체력을 회복합니다. 단일 대상 회복은 회복을 받은 생존자에게만 효과가 표시됩니다."],["에너지","en","카드를 사용하는 데 필요한 자원입니다. 턴 종료 후 1씩 충전됩니다."]];
 const ZD={ol:"사막 열차를 노리는 무법자. 정부가 마비된 이래 가장 큰 무법 집단의 일원입니다.",ok:"블랙혹의 고위 일원. 평범한 일원보다 예리한 눈으로 적을 사살한다.",oh:"사막 열차를 노리는 무법자. 단원들 앞에 서서 총알을 막아주는 역할을 맡습니다.",oa:"군인들에게서 빼앗은 중갑으로 무장한 일원. 그들의 단단한 갑옷은 쉽게 뚫리지 않는다.",os:"사막 열차를 노리는 무법자. 먼 거리에서 총알을 쏴 아군을 지원한다.",og:"모래언덕 속에 숨어 적들을 저격하는 일원. 위장 상태에선 쉽게 위치를 알 수 없다.",op:"사막 열차를 노리는 무법자. 수류탄을 던져 다수에게 큰 피해를 입힙니다.",oz:"조잡한 수류탄 발사기를 사용하는 일원. 폭발물들이 공중에서 낙하해 큰 피해를 입힌다.",hk:"열차를 타고 달아나려는 생존자 무리를 막아선 대장. 생존자보다 열차를 우선시한다.",dt:"전차왕이 올라타 모는 험비형 장갑 전차. 어지간한 공격은 튕겨 낸다.",du:"블랙혹과 협력 관계인 집단의 우두머리. 사주를 받고 생존자 무리를 처리하러 왔다.",hw:"헬기로 향하는 고속도로를 막아선 좀비. 고속도로에 놓인 차들을 마구잡이로 던져댄다.",sg:"배로 갈 수 있는 해안가에서 튀어나온 괴생명체. 물 속에서 순식간에 모습을 드러내며 생존자를 기습한다.",car:"고속도로에 놓인 차량.",rub:"브레이덤 빌딩이 무너지며 쏟아진 잔해. 브레이덤의 주인이 들어 올려 던질 수 있다.",bm:"헬리포트가 위치한 브레이덤 빌딩을 차지한 거대 좀비. 잔해를 던지며, 천천히 다가온다.",dg:"군함을 막기 위해 물 속에서 등장한 괴생명체. 막을 수 없다.",ex:"바다에서 올라온 좀비. 바다나 물 속에서 오랫동안 생활해온 좀비들이다.",dex:"바다에서 올라온 좀비. 바다 깊은 곳에 잠들어 있던 좀비.",sb:"바다에서 올라온 좀비. 위액을 모아 발사합니다.",dsb:"바다에서 올라온 좀비. 끓는 위액을 모아 발사합니다.",kelp:"바다에서 올라온 좀비. 해초를 던져 생존자들을 물로 끌어당긴다.",dkelp:"바다에서 올라온 좀비. 질긴 해초를 던져 오랫동안 묶어놓는다.",barn:"바다에서 올라온 좀비. 온몸에 갑옷처럼 따개비를 두르고 있다.",dbarn:"바다에서 올라온 좀비. 따개비가 온몸의 살을 전부 뒤덮었다.",bloat:"바다에서 올라온 좀비. 부패해 가벼워진 몸으로 빠르게 이동한다.",dbloat:"바다에서 올라온 좀비. 뼈만 보일 정도로 앙상해졌으나, 심해 속에서 오히려 더 강해졌다.",n:"가장 흔한 좀비. 좀비 침공의 대다수가 이 좀비로 이루어져 있다.",r:"빠르게 달려옵니다. 좀비 부대에서 주로 대열을 빠르게 무너뜨리는 역할을 합니다.",t:"체력이 높은 좀비. 좀비 침공을 막아내지 못한 주 이유 중 하나. 총알을 맞아도 쓰러지지 않는다. 다른 좀비가 곁에 모입니다.",b:"최종 보스. 주기적으로 졸개를 부릅니다.",al:"10층부터 나오는 강력한 개체. 좀비들 중 수많은 인간을 섭취한 개체들이 알파 좀비가 되는 것으로 사료된다.",ar:"10층부터 나오는 빠른 개체. 발달된 다리 근육으로 적의 방어선까지 빠르게 도달한다.",at:"10층부터 나오는 커다란 개체. 큰 개체는 무려 아파트 3층 높이라고 한다.",s:"돌을 던집니다. 좀비 침공 때는 등장하지 않았으나, 시간이 지나고 등장하기 시작했습니다.",as:"10층부터 나오는 투석 개체. 발달된 어깨 근육이 더 멀리서 더 큰 돌을 던질 수 있도록 진화시켰습니다.",x:"폭탄을 쏴 광역 피해를 줍니다. 몸 안에서 스스로 폭탄 점액을 쏘는 것으로 사료됩니다.",ax:"10층부터 나오는 폭발 개체. 몸 안에서 수류탄의 몇십 배에 달하는 폭발물을 응축해 발사합니다.",h:"몸에서 특수 물질을 분비합니다. 아군 좀비들에게 각종 호르몬을 꽂아 강화시킵니다.",ah:"10층부터 나오는 개체. 몸에서 특수 강화 물질을 분비해 아군 좀비들에게 더욱 강화된 호르몬을 꽂습니다."};
 const ZE={hw:["고유: 포효로 차량과 좀비를 불러 차량을 던지는 보스. 던지기 전에 그 차량을 부수면 쉬며 약해진다","마비 무효, 실명 무효, 밀림 무효 (밀어내기 효과를 받지 않음)","피해량 30% 감소"],
 sg:["고유: 물 속에 잠수해 좀비를 불러내고, 한 줄을 조준해 돌진한 뒤 물가로 물러나는 것을 반복한다","화상 무효, 마비 무효, 실명 무효, 밀림 무효"],al:["서브 딜 증감: 서브 딜로 받는 피해를 10% 덜 받음","마비 무효: 마비의 효과를 무효함","실명 무효: 실명의 효과를 무효함"],ar:["강화 다리: 움직임과 관련된 모든 디버프를 무효함 (마비·실명·골절·철조망·밀어내기)"],at:["강화 외피: 모든 피해 25% 경감","밀림 무효: 밀어내기 효과를 받지 않음"],car:["모든 상태 무효: 버프, 디버프를 받지 않음"],bm:["고유: 지진으로 잔해와 좀비를 쏟아내고 잔해를 던지며, 내려치기를 카드 없이 넘겨 포를 부르거나 체력 65%를 깎으면 쓰러진다"],
@@ -2302,7 +2303,7 @@ document.addEventListener("mouseover",e=>{if(e.target.closest&&e.target.closest(
 document.addEventListener("mousemove",e=>{const t=document.getElementById("kwtip");if(t&&t.style.display=="block"&&!t._mr&&!(e.target.closest&&e.target.closest("[data-mr]"))){if(e.target.closest&&e.target.closest(".kw"))kwTip(e,1);else if(e.target.closest&&(e.target.closest("[data-zb]")||e.target.closest("[data-zk]")||e.target.closest("[data-zs]"))){t.style.left=Math.max(4,Math.min(e.clientX+12,innerWidth-t.offsetWidth-8))+"px";t.style.top=Math.max(4,Math.min(e.clientY+14,innerHeight-t.offsetHeight-8))+"px"}else t.style.display="none"}});
 document.addEventListener("mouseout",e=>{if(e.target.closest&&e.target.closest(".kw"))kwTip(e,0)});
 setInterval(()=>{const t=document.getElementById("kwtip");if(t&&t.style.display!="none"&&!t._mr&&!(window.__mrk&&window.__mrk())&&(!t._src||!t._src.isConnected||!t._src.matches(":hover")))t.style.display="none"},120);document.addEventListener("pointerdown",()=>{const t=document.getElementById("kwtip");if(t)t.style.display="none"},true);
-const UPD=[["최신 업데이트 (V270)", ["신규 인카운터 전용 캐릭터 「튜르듀스」(기술자 · 서포터/서브 딜러) 추가: 전투 시작 시 위에서 내려다본 이족보행 전투 로봇을 소환합니다. 로봇은 적 턴마다 가장 가까운 적을 쫓아가 공격하고, 전용 카드 10장으로 공격 · 방어 · 보조 파츠를 갈아 끼웁니다. 파괴되면 2턴 뒤 기본 파츠로 재소환됩니다.","신규 미니 던전 「강철의 거신」(4층부터 등장 · 8구역 갈림길): 폐공장의 시설을 복구하거나 해체하며 프레임 · 동력 장치 · 제어 코어를 모으고, 모은 부품에 따라 정해지는 확률로 거대 메카 제작을 시도합니다. 성공하면 튜르듀스 합류와 신화 「강철의 거신 설계도」, 실패하면 신화 「멈춰 선 거신의 심장」.","공장 전용 적 3종: 기계 좀비 · 과부하 발전기 좀비(정예) · 대형 기계 좀비(정예)."]],
+const UPD=[["최신 업데이트 (V271)",["전투에 「사거리」 추가: 방어선에서 몇 칸 안의 좀비까지 공격 카드가 닿는지가 카드·캐릭터 목록에 아이콘(과녁+숫자)으로 표시됩니다. 광역기도 사거리 밖 좀비는 맞지 않습니다.","「집중」: 공격 카드를 쓰지 않고 턴을 마치면 다음 턴 주는 피해 +30%, 사거리 +1 (공격 카드를 쓰면 사라짐).","강철의 거신: 연계 인카운터로 변경 — 「인카운터 생성」·「조우 교환소」에서 얻은 뒤에만 등장합니다.","전투 표적 지정 개선(아군/적 대상 구분), 캐주얼 맵 배경 복구, 생존자 목록 카드 색·해금 UI·인카운터 캐릭터 표식 수정, 윌리엄 탄약 선택, 아인 연출 추가."]],["이전 업데이트 (V270)", ["신규 인카운터 전용 캐릭터 「튜르듀스」(기술자 · 서포터/서브 딜러) 추가: 전투 시작 시 위에서 내려다본 이족보행 전투 로봇을 소환합니다. 로봇은 적 턴마다 가장 가까운 적을 쫓아가 공격하고, 전용 카드 10장으로 공격 · 방어 · 보조 파츠를 갈아 끼웁니다. 파괴되면 2턴 뒤 기본 파츠로 재소환됩니다.","신규 미니 던전 「강철의 거신」(4층부터 등장 · 8구역 갈림길): 폐공장의 시설을 복구하거나 해체하며 프레임 · 동력 장치 · 제어 코어를 모으고, 모은 부품에 따라 정해지는 확률로 거대 메카 제작을 시도합니다. 성공하면 튜르듀스 합류와 신화 「강철의 거신 설계도」, 실패하면 신화 「멈춰 선 거신의 심장」.","공장 전용 적 3종: 기계 좀비 · 과부하 발전기 좀비(정예) · 대형 기계 좀비(정예)."]],
  ["이전 업데이트 (V269)", ["전투 배경음 4곡 추가: 바다 루트 일반 전투 · 사막 루트(무법자 열차 루트) 일반 전투 · 정예 전투와 인카운터에서 시작된 전투(공포) · 루트가 갈리는 분기점 중간 보스와 재화 던전 · 레이드 보스.","헬기 루트 일반 전투와 각 루트의 최종 보스 곡은 그대로입니다."]],
  ["업데이트 (V268)", ["UI 리디자인 2단계: 「임시 생존 거점」 콘셉트를 탈출 · 캐주얼 설정 · 맵 · 이벤트 · 상점 · 가방 · 설정 · 전투 화면까지 확장했습니다.","탈출: 거점 게시판의 출격 준비 타일(경로 지도 · 물자 상자 · 경고 표지판). 준비 중인 모드는 통제선 테이프로 막혀 있습니다.","맵: 벽에 걸린 생존 경로 지도. 지나온 층은 붉은 X로 지워지고, 지금 고를 층은 붉은 표시로 둘러싸이며 갈 수 있는 지점이 깜빡입니다.","이벤트: 무전 기록 패널 + 테이프로 붙인 현장 사진. 선택지를 가리키면 무전기 표시등이 켜집니다.","상점: 나무 간판과 천막 위에 물건을 늘어놓은 임시 암시장. 가격표 모양 구매 버튼.","가방: 나무 작업대와 공구 걸이판. 설정: 낡은 장비 제어판. 전투: 철제 콘솔 HUD와 붉은 턴 종료 버튼.","카드 희귀도 테두리: 일반 무채색 철제 · 특수 청회색 · 희귀 바랜 자주 · 전설 황동 · 신화(인카운터 전용) 검붉은 이중 테두리와 고유 문양.","메인 메뉴 애니메이션: 화면이 순서대로 올라오며 등장, 랜턴 흔들림 · 깜빡임, 무전기 표시등 · 화면 주사선, 타일을 가리키면 지도 · 무전기 · 상자 · 인식표가 움직입니다. (기기에서 움직임 줄이기를 켜 두면 꺼집니다)","캐릭터 목록 · 파티 선택: 카드와 버튼을 누르면 눌리는 연출과 불꽃 원이 나옵니다.","수정: 설정 · 가방 등 창을 열었을 때 화면 위쪽 「뒤로」 버튼이 비쳐 보이던 현상. 창이 열려 있는 동안 숨겨집니다.","기능 · 데이터는 바뀌지 않았습니다."]],
  ["업데이트 (V267)", ["UI 리디자인 시범: 캐릭터 목록 · 파티 선택을 「임시 생존 거점의 생존자 관리 구역」으로 변경. 배경은 폐허가 된 건물 안의 거점(판자로 막은 창 · 물자 선반 · 무전기 작업대 · 랜턴 · 모래주머니), 왼쪽은 리벳 박힌 녹슨 철판 명단 게시판, 오른쪽은 군용 천 관리판입니다.","생존자 카드는 금속 명찰: 리벳 · 두께 · 눌림 반응. 등급별 프레임: 일반(무채색 철제) · 특수(청회색) · 전설(황동색) · 인카운터 전용(검붉은 프레임 · 이중 테두리 · 고유 문양). 잠금은 모서리의 붉은 자물쇠, 출동 편성은 「출동 n」 표식.","상세 정보: 덕트 테이프로 붙인 인물 사진, 식별 번호 · 소속 · 직책 · 역할 · 상태 · 거점 합류 정보판, 능력치 · 패시브 · 배경 이야기 · 전용 카드(등급별 금속 판). 구역 이름은 마스킹 테이프.","상세 정보를 「신상 · 능력 · 전용 카드」 장으로 나눠, 탭이나 ◀ 이전 장 / 다음 장 ▶ (휴대폰은 옆으로 밀기)으로 넘겨 봅니다. 스크롤 없이 화면 안에서 볼 수 있습니다.","효과 숫자 색 구분: 피해 빨강 · 에너지 노랑 · 회복 초록 · 방어막/피해 감소 파랑 · 강화 주황 · 상태 이상(독 · 화상 · 출혈 · 약화 등) 보라.","가로 화면 휴대폰 등에서 오른쪽 위 도감 · 설정 버튼이 「뒤로」 버튼을 덮어 눌리지 않던 문제 수정 (모든 메뉴 화면).","UI 리디자인: 메인 메뉴를 「생존자 임시 거점」으로 변경. 랜턴, 무전 수신기(이벤트 소식), 벽에 붙인 생존 경로 지도(탈출), 군용 무전기(생존자 모집), 물자 상자와 배낭(상점), 철판에 걸린 인식표(캐릭터 목록), 금속 판 계정 정보, 작업대. 타일마다 재질이 다르고 누르면 눌리는 반응이 있습니다.","「뒤로」 등 화면 전환이 가끔 멈춰 다른 화면으로 넘어가지 않던 문제 수정 (전환 애니메이션이 끝나지 않거나 오류가 나도 반드시 화면이 바뀌도록 변경). 캐릭터 목록의 뒤로 버튼 포함.","약화 설명을 「최대 50%까지 적용」으로 수정 (도감 키워드 · 칼 라믄 효과 설명).","휴대폰 · 브라우저의 뒤로가기 버튼이 캐릭터 목록 등 메뉴 화면에서 동작하지 않던 문제 수정: 열린 창이 없으면 화면의 「뒤로」 버튼과 똑같이 이전 화면으로 돌아갑니다. (열린 창은 기존처럼 한 겹씩 닫힘) 캐릭터 목록의 「뒤로」에 안전장치 추가 (1.2초 안에 화면이 안 바뀌면 바로 메인 메뉴로).","캐릭터 목록 화면을 그리다 중간에 문제가 생겨도 「뒤로」가 반드시 메인 메뉴로 가도록 보강. 게임에서 오류가 나면 화면 왼쪽 아래에 빨간 상자로 내용을 보여 줍니다 (캡처해서 보내 주시면 바로 고칠 수 있어요).","「뒤로」 버튼 위를 누르면, 그 위에 보이지 않는 무언가가 덮여 있어도 무조건 뒤로 가도록 보강. 키보드 Esc 키로도 뒤로 갈 수 있습니다. 메인 메뉴 제목 위에 빌드 번호 표시 (최신 파일인지 확인용).","PC에서 캐릭터 목록 「뒤로」가 눌리지 않던 문제 수정: 메인 메뉴를 아래로 스크롤한 채 들어가면 화면이 스크롤된 상태로 열려, 위로 올리는 도중 뒤로 버튼이 상단 고정 버튼(도감 · 설정 등) 밑에 깔려 클릭이 그쪽으로 갔습니다. 이제 화면이 바뀌면 맨 위에서 시작하고, 뒤로 버튼이 항상 상단 고정 버튼보다 위에 있습니다.","기능 · 버튼 · 캐릭터 정보는 바뀌지 않았습니다."]],
@@ -3111,7 +3112,7 @@ function turShoot(ti,q,z){const pl=document.getElementById("pl"),tu=document.que
 const mx=cx+Math.cos(ang)*L,my2=cy+Math.sin(ang)*L,dist=Math.hypot(tx-mx,ty-my2),dur=Math.max(110,Math.min(320,dist/1.5)),d=document.createElement("div");d.className="bul";d.style.width=(q.hv?30:22)+"px";d.style.height=(q.hv?3:2)+"px";d.style.background="linear-gradient(90deg,transparent,"+(q.hv?"#ff9a4d":"#ffd9a0")+")";d.style.left=(mx-pr.left)+"px";d.style.top=(my2-pr.top)+"px";d.style.transformOrigin="0 50%";pl.appendChild(d);try{d.animate([{transform:`rotate(${ang}rad) translateX(0px)`,opacity:1},{transform:`rotate(${ang}rad) translateX(${dist}px)`,opacity:1}],{duration:dur,fill:"forwards"}).onfinish=()=>d.remove()}catch(_){d.remove()}return dur}
 async function fireTurrets(my){const ts=my.str.filter(q=>q.k=="tur");if(!ts.length||!my.zs.some(z=>z.hp>0&&!z.camOn))return;my.m="포탑이 사격한다";paint();const pend={};let maxT=0;
 for(let ti=0;ti<ts.length;ti++){const q=ts[ti],dm=Math.round(q.bd*strBf(q));
- for(let b=0;b<q.nb;b++){const al=my.zs.filter(z=>z.hp-(pend[z.id]||0)>0&&!z.camOn);if(!al.length)break;const md=Math.min(...al.map(z=>z.d)),fr=al.filter(z=>z.d==md),z=fr[b%fr.length];pend[z.id]=(pend[z.id]||0)+dm;
+ for(let b=0;b<q.nb;b++){const al=my.zs.filter(z=>z.hp-(pend[z.id]||0)>0&&!z.camOn&&z.d<=(q.hv?6:5));if(!al.length)break;const md=Math.min(...al.map(z=>z.d)),fr=al.filter(z=>z.d==md),z=fr[b%fr.length];pend[z.id]=(pend[z.id]||0)+dm;
   const br0=document.querySelectorAll("#sr .tur")[ti];if(br0){const br=br0.querySelector(".brl");if(br)br.style.transform=`rotate(${q.ang||0}rad)`}
   bsx(q.nb>=5?"tl":"ts",.5,0,40);
   const dur=turShoot(ti,q,z);maxT=Math.max(maxT,dur);
@@ -3963,7 +3964,7 @@ try{const st=document.createElement("style");st.textContent=`.c${FR}{background:
 
 // --- 병사 상태 (V2: 소총수·돌격병·방패병·저격수 · 최대 6명 · 전진) ---
 const SMAX=6;window.SMAX=SMAX;
-const STY={r:{n:"소총수",ic:"소",hp:18,hc:1.6,at:3,ac:1/4,rng:5,sp:1,sh:2,mul:.6,gun:1},a:{n:"돌격병",ic:"돌",hp:25,hc:1.6,at:5,ac:1/4,rng:1,sp:2,sh:1,mul:1.5},h:{n:"방패병",ic:"방",hp:38,hc:2.5,at:3,ac:1/5,rng:1,sp:1,sh:1,mul:1,dr:30},s:{n:"저격수",ic:"저",hp:12,hc:.8,at:6,ac:2/5,rng:99,sp:1,sh:1,mul:1.4,gun:1}};window.STY=STY;
+const STY={r:{n:"소총수",ic:"소",hp:18,hc:1.6,at:3,ac:1/4,rng:5,sp:1,sh:2,mul:.6,gun:1},a:{n:"돌격병",ic:"돌",hp:25,hc:1.6,at:5,ac:1/4,rng:1,sp:2,sh:1,mul:1.5},h:{n:"방패병",ic:"방",hp:38,hc:2.5,at:3,ac:1/5,rng:1,sp:1,sh:1,mul:1,dr:30},s:{n:"저격수",ic:"저",hp:12,hc:.8,at:6,ac:2/5,rng:7,sp:1,sh:1,mul:1.4,gun:1}};window.STY=STY;
 const solL=()=>{if(!B)return [];B.sol=(B.sol||[]).filter(q=>q.hp>0);return B.sol};
 const sCnt=(...t)=>solL().filter(q=>t.includes(q.ty)).length;window.sCnt=sCnt;
 const frIdx=()=>G.sv.findIndex(x=>x.n=="프란테로"&&x.hp>0);
@@ -4009,7 +4010,7 @@ const zVis=z=>z.hp>0&&!z.camOn&&!(z.hide>0)&&!ZT[z.k].car&&z.k!="rub";
 // 병사 1명의 공격 대상 목록 [[z,dm],...] (이동 없이)
 const solPlan=(my,q,pend)=>{const T=STY[q.ty],dm=qDmg(q),Z=my.zs.filter(z=>zVis(z)&&sameSd(my,q,z)&&z.hp-(pend[z.id]||0)>0);if(!Z.length)return [];const out=[];
  if(q.ty=="r"){const R=Z.filter(z=>Math.abs(z.d-q.d)<=T.rng);for(let b=0;b<T.sh;b++){const al=R.filter(z=>z.hp-(pend[z.id]||0)>0);if(!al.length)break;const sc=z=>Math.abs(z.d-q.d)+Math.abs(zLn(z)-q.ln)*.3,md=Math.min(...al.map(sc)),fr=al.filter(z=>sc(z)==md).sort((x,y)=>x.id-y.id),z=fr[b%fr.length];pend[z.id]=(pend[z.id]||0)+dm;out.push([z,dm])}}
- else if(q.ty=="s"){const z=Z.slice().sort((x,y)=>((ZT[y.k].boss||ZT[y.k].mi?1:0)-(ZT[x.k].boss||ZT[x.k].mi?1:0))||((y.hp-(pend[y.id]||0))-(x.hp-(pend[x.id]||0))))[0];if(z){pend[z.id]=(pend[z.id]||0)+dm;out.push([z,dm])}}
+ else if(q.ty=="s"){const z=Z.filter(z=>Math.abs(z.d-q.d)<=T.rng).sort((x,y)=>((ZT[y.k].boss||ZT[y.k].mi?1:0)-(ZT[x.k].boss||ZT[x.k].mi?1:0))||((y.hp-(pend[y.id]||0))-(x.hp-(pend[x.id]||0))))[0];if(z){pend[z.id]=(pend[z.id]||0)+dm;out.push([z,dm])}}
  else{const A=Z.filter(z=>Math.abs(z.d-q.d)<=1&&(q.ty!="a"||Math.abs(zLn(z)-q.ln)<=1)).sort((x,y)=>Math.abs(x.d-q.d)-Math.abs(y.d-q.d)||Math.abs(zLn(x)-q.ln)-Math.abs(zLn(y)-q.ln)||x.id-y.id);if(A.length){const z=A[0];pend[z.id]=(pend[z.id]||0)+dm;out.push([z,dm])}}
  return out};
 // 이동 (좀비처럼 전진, 원거리 병사는 사거리 안이면 정지)
@@ -4041,7 +4042,7 @@ window.solFire=async my=>{const ok=()=>B===my&&mode=="battle";try{solSep(my)}cat
 const solVolley=(my,L)=>{const fi=frIdx(),pend={};let k=0;(L||solL()).forEach(q=>{solPlan(my,q,pend).forEach(([z,dm])=>{if(z.hp<=0)return;solApply(my,q,z,dm,fi);const gun=STY[q.ty].gun;setTimeout(()=>{try{gun?solShoot(q,z):solMelee(q,z)}catch(_){}},40+k*45);k++})})};
 {const _zi=ziHTML;ziHTML=function(z){let h=_zi(z);try{if(z.bldZ>0&&z.hp>0)h+=`<span data-zs="${z.id}:bld" class="zbf">${BI.bld||""}</span>`}catch(_){}return h}}
 window.frTip=(e,on)=>{let t=document.getElementById("frtip");if(!t){t=document.createElement("div");t.id="frtip";document.body.appendChild(t)}const s=e&&e.target.closest&&e.target.closest("#frl .frs");if(!on||!s||!B){t.style.display="none";return}const q=(B.sol||[]).find(x=>String(x.id)===s.dataset.q);if(!q){t.style.display="none";return}const T=STY[q.ty],bon=qBon(q),d=qDmg(q),dr=qDr(q),bf=(q.B||[]).map(b=>`${b.k=="dr"?"피해 감소":b.k=="up"?"피해량 증가":"강화"} ${b.p}% (${b.t}턴)`);
- const atk=q.ty=="r"?`${T.sh}발 × ${d} 피해 (가장 가까운 적, 사거리 ${T.rng}칸)`:q.ty=="s"?`1발 × ${d} 피해 (체력이 가장 높은 적, 사거리 무제한)`:q.ty=="a"?`근접 1회 × ${d} 피해 (이동 ${T.sp}칸)`:`근접 1회 × ${d} 피해 · 주변 병사 대신 피격`;
+ const atk=q.ty=="r"?`${T.sh}발 × ${d} 피해 (가장 가까운 적, 사거리 ${T.rng}칸)`:q.ty=="s"?`1발 × ${d} 피해 (체력이 가장 높은 적, 사거리 ${T.rng}칸)`:q.ty=="a"?`근접 1회 × ${d} 피해 (이동 ${T.sp}칸)`:`근접 1회 × ${d} 피해 · 주변 병사 대신 피격`;
  t.innerHTML=`<b>팔코부대 ${T.n}</b><div class="r"><span>체력</span><span>${q.hp} / ${q.mx}${q.sh>0?` (+방어막 ${q.sh})`:""}</span></div><div class="r"><span>공격력</span><span>${q.at}</span></div><div class="r"><span>공격</span><span>${atk}</span></div><div class="r"><span>피해 강화</span><span>${bon?"+"+bon+"%":"없음"}</span></div><div class="r"><span>받는 피해 감소</span><span>${dr?dr+"%":"없음"}</span></div>${bf.length?`<div class="r"><span>효과</span><span>${bf.join(", ")}</span></div>`:""}<div class="r"><span>혈점</span><span>${q.bp>0?q.bp+"턴 (출혈 부여)":"없음"}</span></div><div class="r"><span>위치</span><span>${q.ln+1}번째 줄 · ${q.d}칸${B.t2?(q.sd===-1?" · 오른쪽":" · 왼쪽"):""}</span></div><div class="n">${T.rng>=3?"사거리 안에 적이 있으면 제자리에서 사격, 없으면 전진.":"가장 가까운 적에게 다가가 근접 공격."} 매 턴 체력 20% 감소. 쓰러지면 무작위 아군 에너지 +1 (턴당 최대 2).</div>`;t.style.display="block";const x=e.clientX||0,y=e.clientY||0;t.style.left=Math.max(4,Math.min(x+14,innerWidth-t.offsetWidth-8))+"px";t.style.top=Math.max(4,Math.min(y+14,innerHeight-t.offsetHeight-8))+"px"};
 document.addEventListener("mouseover",e=>{if(e.target.closest&&e.target.closest("#frl .frs"))frTip(e,1)});
 document.addEventListener("mousemove",e=>{const t=document.getElementById("frtip");if(t&&t.style.display=="block")frTip(e,!!(e.target.closest&&e.target.closest("#frl .frs")))});
@@ -4752,7 +4753,7 @@ ROSTER.push({n:"아인 아스트리온",j:"정예기사",ic:"[✦︎]",max:75,em
 window.KRI=KR;window.AII=AI;
 TY[KR]="blade";GC[KR]="#7fb8e8";TY[AI]="blade";GC[AI]="#c9a0ff";
 RINFO[KR]={r:"탱커",t:["유틸 탱커","근거리","원거리","디버퍼","단일","독","푸른 날개","기사"],p:"비겁한 약점 공략 — 자신이 디버프를 부여한 적에게 공격을 적중시키면, 해당 적에게 약화 10% 2 부여<br>치사한 방호 — 적에게 공격받을 때마다 해당 적에게 약화 5% 부여 (최대 3회, 2턴 지속)",spd:[1,7]};
-RINFO[AI]={r:"딜러",t:["메인 딜러","근거리","디버퍼","단일","예열","출혈","기사"],p:"흑성의 검술 — 공격이 적중할 때마다 25% 확률로 출혈 부여<br>흑성의 잔향 — 잔상이 쌓인 만큼 추가 효과<br>· 1~3개: 공격 시 출혈 부여<br>· 4~6개: 매 턴마다 모든 적에게 잔상 부여<br>· 7~8개: 그 적이 받는 피해 20% 증가",spd:[1,8]};
+RINFO[AI]={r:"딜러",t:["메인 딜러","근거리","디버퍼","단일","예열","출혈","기사"],p:"흑성의 검술 — 공격이 적중할 때마다 25% 확률로 출혈 부여<br>흑성의 잔향 — 잔상이 쌓인 만큼 추가 효과<br>· 1~3개: 공격 시 출혈 부여, 그 적에게 사거리 +1<br>· 4~6개: 매 턴마다 모든 적에게 잔상 부여, 그 적에게 사거리 +2<br>· 7~8개: 그 적이 받는 피해 20% 증가, 그 적에게 사거리 +3",spd:[1,8]};
 try{["기사","푸른 날개"].forEach(t=>{if(!RTORD.includes(t))RTORD.splice(RTORD.indexOf("검객")+1||RTORD.length,0,t)});if(!RTORD.includes("유틸 탱커"))RTORD.splice(RTORD.indexOf("딜 탱커")+1,0,"유틸 탱커")}catch(_){}
 
 // --- 대사 ---
@@ -6735,7 +6736,7 @@ function svMenu(){try{const ap=document.getElementById("app");if(!ap)return;cons
  const put=(id,k)=>{const t=document.getElementById(id);if(t&&!t.querySelector(".mart"))t.insertAdjacentHTML("afterbegin",`<i class="mart mart-${k}">${SVART[k]}</i>`)};
  put("m1","map");put("m3","radio");put("m4","crate");put("m2","tags");
  const h=ap.querySelector(".mhub .hht");if(h&&!h.querySelector(".mlamp"))h.insertAdjacentHTML("afterbegin",`<i class="mlamp">${SVART.lamp}</i>`);
- const sm=ap.querySelector(".mhub .hht small");if(sm&&!sm.dataset.sv){sm.dataset.sv=1;sm.textContent="생존자 임시 거점 · ESCAPE FROM DEATH · 빌드 1203-2350"}
+ const sm=ap.querySelector(".mhub .hht small");if(sm&&!sm.dataset.sv){sm.dataset.sv=1;sm.textContent="생존자 임시 거점 · ESCAPE FROM DEATH · 빌드 1206-V271"}
  const ev=ap.querySelector(".evw");if(ev&&!ev.querySelector(".rdgrill"))ev.insertAdjacentHTML("afterbegin",`<i class="rdgrill"></i><i class="rdknob"></i><span class="rdlbl">무전 수신 · 소식</span>`)}catch(e){console.error(e)}}
 {const _r6=render;render=function(){const r=_r6.apply(this,arguments);svMenu();return r}}
 {const _db=docDecor;docDecor=function(){const r=_db.apply(this,arguments);try{if(mode=="menu")docBg(true)}catch(_){}return r}}
@@ -7085,7 +7086,7 @@ const CRAFT={id:"tdN",t:"거대 메카 제작",ic:"⚙︎",k:["dgn","myth"],hid:
 // ---- 인카운터 장면 ----
 const SN=(id,t,d,o)=>({id,t,ic:"⚙︎",k:["dgn"],hid:1,n:{s:{d,o}}});
 const ENCS=[CRAFT,
-{id:"td0",t:"강철의 거신",ic:"⚙︎",k:["dgn","myth"],once:1,cond:()=>!ef("td"),w:f=>f>=3?2:0,n:{s:{d:PLC("폐허가 된 공업 지대")+"녹슨 굴뚝과 멈춘 컨베이어 벨트 사이, 누군가 거대한 기계 설비를 살피고 있다. 공구 벨트를 두른 남자가 생존자들을 돌아본다.<br><br>"+J(L("튜르듀스","흠…… 예상보다 상태가 좋지 않군."),L("생존자","이 정도면 사용할 수 있는 설비가 별로 없어 보이는데?"),L("튜르듀스","걱정할 필요 없어! 고장 난 기계도 적절히 손보면 쓸 수 있지!"),L("생존자","그렇게 간단한 문제인가?"),L("튜르듀스","하하! 기계공학의 기본은 응용이라고! 자, 안으로 들어가 보자고!"))+"<br><br>그는 이 공장에서 <b>이족보행 거대 메카</b>를 만들 생각이라고 한다.",o:[
+{id:"td0",t:"강철의 거신",ic:"⚙︎",k:["chain"],once:1,cond:()=>!ef("td"),w:f=>(f>=3?3:0)*2.5,n:{s:{d:PLC("폐허가 된 공업 지대")+"녹슨 굴뚝과 멈춘 컨베이어 벨트 사이, 누군가 거대한 기계 설비를 살피고 있다. 공구 벨트를 두른 남자가 생존자들을 돌아본다.<br><br>"+J(L("튜르듀스","흠…… 예상보다 상태가 좋지 않군."),L("생존자","이 정도면 사용할 수 있는 설비가 별로 없어 보이는데?"),L("튜르듀스","걱정할 필요 없어! 고장 난 기계도 적절히 손보면 쓸 수 있지!"),L("생존자","그렇게 간단한 문제인가?"),L("튜르듀스","하하! 기계공학의 기본은 응용이라고! 자, 안으로 들어가 보자고!"))+"<br><br>그는 이 공장에서 <b>이족보행 거대 메카</b>를 만들 생각이라고 한다.",o:[
  {t:"튜르듀스를 따라 공장 안으로 들어간다",hs:"미니 던전 「강철의 거신」 (8구역 · 갈림길) · 제작에 성공하면 캐릭터 「튜르듀스」 합류 · 신화 「강철의 거신 설계도」",ok:()=>{ef("td",1);return {x:"생존자들은 튜르듀스를 따라 녹슨 철문 안으로 들어섰다.",dg:"steel"}}},
  {t:"지금은 이동을 계속한다",hs:"던전 보류 (다음 인카운터에서 다시 등장할 수 있음)",ok:()=>"생존자들은 공장의 위치를 지도에 표시해 두었다."}]}}},
 SN("tdB","작업장 입구",PLC("B. 작업장 입구")+"튜르듀스가 녹슨 제어반을 두드리며 공장 설비 상태를 확인한다.<br><br>"+J(L("튜르듀스","좋아, 계획을 설명하지. 메카에 꼭 필요한 건 세 가지야. 몸을 지탱할 <b>프레임</b>, 움직일 <b>동력 장치</b>, 그리고 조종할 <b>제어 코어</b>."),L("생존자","어디서 구하면 되지?"),L("튜르듀스","프레임은 중앙 조립 구역에 있어. 동력은 발전 시설이나 동력실, 제어 코어는 제어실이지. 부품 보관소 쪽으로 가면 범용 부품을 넉넉히 챙길 수 있고."),L("튜르듀스","장갑판이나 보안 시스템은 없어도 되지만, 있으면 완성도가 올라가!"))+"<br><br>이제 <b>부품 보관소</b>(전투 · 범용 부품)와 <b>발전 시설</b>(동력 · 인카운터) 가운데 한 곳을 고를 수 있다.",[
@@ -7110,11 +7111,235 @@ SN("tdL","제어실",PLC("L. 제어실")+"공장 설비를 원격으로 다루�
 SN("tdM","최종 정비 구역",PLC("M. 최종 정비 구역")+"튜르듀스가 모아 온 부품들을 바닥에 늘어놓고 하나씩 점검한다.<br><br>"+J(L("튜르듀스","좋아…… 이제 마지막 단계만 남았군."),L("생존자","필요한 부품은 전부 모인 건가?"),L("튜르듀스","완벽하다고 할 수는 없지만, 이 정도면 도전해볼 만해!"),L("생존자","실패할 가능성도 있다는 말이군."),L("튜르듀스","기계 제작에 실패 가능성이 없을 리가 있나! 하지만 포기할 생각은 없어!"),L("생존자","그럼 시작하자고."),L("튜르듀스","좋아! 인류의 새로운 역사를 만들어보자고!"))+"<br><br><small>핵심 부품(프레임 · 동력 장치 · 제어 코어)이 부족하면 제작 성공률이 크게 낮아진다. 다음 구역에서 제작 판정을 한다.</small>",[
  {t:"마지막 점검을 마친다",hs:"다음: 거대 메카 제작 (성공률은 지도 아래에 표시)",ok:()=>"모든 부품의 점검이 끝났다. 이제 조립을 시작할 차례다."}])];
 for(const e of ENCS){e._wt=1;const i=ENC.findIndex(x=>x.id===e.id);if(i>=0)ENC[i]=e;else ENC.push(e)}
-Object.assign(ENCSUM,{td0:"4층부터 일반 인카운터 뽑기에서 낮은 확률로 등장(그 외 방법으로는 입장 불가). 기술자 튜르듀스와 함께 폐공장 미니 던전 「강철의 거신」(8구역 · 갈림길)에 들어갑니다. 지나는 시설에서 복구 · 해체를 고르며 프레임 · 동력 장치 · 제어 코어 등 부품을 모으고, 마지막에 모은 부품에 따라 정해지는 확률로 거대 메카 제작을 시도합니다. 성공하면 캐릭터 「튜르듀스」 합류(캐주얼 설정을 바꾸지 않고 탈출하면 영구 해금)와 신화 「강철의 거신 설계도」, 실패하면 신화 「멈춰 선 거신의 심장」을 얻습니다."});
+Object.assign(ENCSUM,{td0:"연계 인카운터. 「인카운터 생성」 또는 「조우 교환소」에서 얻은 뒤에만 탈출 중 4층부터 등장합니다. 기술자 튜르듀스와 함께 폐공장 미니 던전 「강철의 거신」(8구역 · 갈림길)에 들어갑니다. 지나는 시설에서 복구 · 해체를 고르며 프레임 · 동력 장치 · 제어 코어 등 부품을 모으고, 마지막에 모은 부품에 따라 정해지는 확률로 거대 메카 제작을 시도합니다. 성공하면 캐릭터 「튜르듀스」 합류(캐주얼 설정을 바꾸지 않고 탈출하면 영구 해금)와 신화 「강철의 거신 설계도」, 실패하면 신화 「멈춰 선 거신의 심장」을 얻습니다."});
+// ---- 인카운터 생성 · 조우 교환소 품목: 강철의 거신 (얻기 전에는 탈출 중에 등장하지 않음) ----
+try{const it={k:"td",type:"enc",n:"강철의 거신",ic:"⚙︎",enc:"td0",ids:["td0"],link:"튜르듀스",d:"튜르듀스 전용 연계 인카운터 「강철의 거신」이 탈출 중 4층부터 등장합니다. 폐공장 미니 던전(8구역 · 갈림길)에서 부품을 모아 거대 메카 제작에 성공하고, 설정 변경 없이 탈출하면 튜르듀스가 해금되고 신화 「강철의 거신 설계도」를 얻습니다."};
+ const E0=window.ECON,i=E0.encItems.findIndex(x=>x.k=="td");if(i>=0)E0.encItems[i]=it;else E0.encItems.push(it);E0.shop.enc.td=100}catch(e){console.error(e)}
 
 // 탈출 성공 시 해금
 {const _mw=window.mythWin;window.mythWin=function(){let h="";try{h=_mw()||""}catch(_){}try{if(G&&G.tdP&&!unlHas("ch:td")){if(!ccIsDef(G.cfg))h+=`<p class="mywin" style="color:#ff6b5e;text-align:center">캐릭터 「튜르듀스」: 캐주얼 설정을 바꾸고 탈출해서 해금되지 않았습니다. 설정을 바꾸지 않고 「강철의 거신」 제작에 성공한 뒤 탈출하면 해금됩니다.</p>`;else{unlAdd("ch:td");try{const a=window.__acA();if(!a.own.includes("튜르듀스")){a.own.push("튜르듀스");window.__acSave()}}catch(e){console.error(e)}G.tdP=0;h+=`<p class="mywin" style="color:#c9b27a;text-align:center;font-weight:700">새 캐릭터 「튜르듀스」 영구 해금! 이제 캐릭터 선택에서 고를 수 있습니다.</p>`}}}catch(_){}return h}}
 })();
+// ===== V271: 소규모 수정 · 표적 표시 개선 · 태그 변경 =====
+try{document.head.insertAdjacentHTML("beforeend",`<style id="v271st">
+/* 전용 카드 등급 색: 특수(청회색) / 희귀(바랜 자주)를 구분 */
+#app.svb .cpanel .zc.zr1{--fr:#6E8494}
+#app.svb .cpanel .zc.zr2{--fr:#8E6FA3}
+#app.svb .cpanel .zc.zr2 .zkh em{background:#8E6FA3!important;color:#150C1C!important}
+#app.svb .cpanel .zc.zr2{border-color:#6A4F7B!important}
+#selpanel.cl2 .zr2{--zc:#a07ac0}
+/* 해금 버튼: 글자가 상자 밖으로 나가지 않고, 생존자 기록은 기록 색으로 */
+#app .cpanel .zc .gfoot,#app .cpanel .zsec .gfoot{flex-wrap:wrap}
+#app .cpanel .zc .gfoot .hbtn{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:5px 6px!important;white-space:normal;overflow:hidden;font-size:12px;line-height:1.25;text-align:center;background:linear-gradient(#3A3D2E,#2B2D24)!important;border:1px solid #7F9A66!important;color:#e6f0d4!important;text-shadow:none!important}
+#app .cpanel .zc .gfoot .hbtn:disabled{opacity:.6;border-color:#55574F!important}
+#app .cpanel .zsec .gfoot .hbtn{display:inline-flex!important;align-items:center;gap:6px;max-width:100%;box-sizing:border-box;white-space:normal;background:linear-gradient(#3A3D2E,#2B2D24)!important;border:1px solid #7F9A66!important;color:#e6f0d4!important;text-shadow:none!important}
+#app .cpanel .gfoot .hbtn .cchip{max-width:100%;box-sizing:border-box;white-space:nowrap;font-size:11.5px;padding:3px 8px;background:#14170f!important;border-color:#4F6B45!important}
+#app .cpanel .gfoot .hbtn .cchip *{color:#7fd4a8!important}
+#app .cpanel .gfoot .hbtn:disabled .cchip *{color:#6f9a86!important}
+/* 인카운터 전용 캐릭터: 별 표식 제거, 등급 박스를 다른 캐릭터와 같은 모양으로 */
+#app.svb .rcard.dt-enc .dcseal{display:none!important}
+#app.svb .rcard .dctag.en{position:absolute;left:50%;top:-9px;transform:translateX(-50%);width:auto!important;height:auto!important;flex:none!important;min-width:0!important;max-width:none!important;padding:2px 9px!important;font:900 11px/1.35 sans-serif;white-space:nowrap;border-radius:3px;background:#A5605A!important;color:#150A09!important;border:1px solid #000!important;box-shadow:0 2px 3px #0008;letter-spacing:0}
+/* 표적 지정 표시: 카드가 노리는 쪽에만 테두리 */
+#sl [data-s].allyc{outline:2px dashed #7fd4a8;outline-offset:-3px;cursor:pointer;animation:v271p 1s ease-in-out infinite}
+#sl [data-s].allyp{outline:2px solid #7fd4a8;outline-offset:-3px;background:#7fd4a822}
+@keyframes v271p{50%{outline-color:#d9ffe8}}
+.z.oor{opacity:.38;filter:grayscale(.7)}
+.z.oor .zt{box-shadow:none!important}
+#zl .z:not(.can){cursor:default}
+</style>`)}catch(e){console.error(e)}
+
+// 표적 표시: 카드 종류에 따라 좀비 / 아군 / 구조물에 맞게 켜고 끈다
+function v271Pend(){try{const p=B&&B.pend;if(!p)return null;const id=B.pl[p.p]&&B.pl[p.p].hand[p.i],tk=(id&&C[id]&&C[id].tk)||[];const both=tk.some(t=>["judg","kc_bull"].includes(t[0]));return {a:!!p.a,s:!!p.s,fq:!!p.fq,both,id,p}}catch(_){return null}}
+{const _pt=paint;paint=function(){const r=_pt.apply(this,arguments);try{if(B&&mode=="battle"){const pd=v271Pend(),zEn=!!pd&&!pd.a&&!pd.s&&!pd.fq;
+ const R=zEn&&pd.id?cardRng(pd.id,pd.p.p):null;
+ document.querySelectorAll("#zl .z").forEach(e=>{const zid=+(e.id||"").replace(/^z/,""),z=B.zs.find(q=>q.id===zid);const out=!!(zEn&&R!=null&&z&&z.d>R+(window.rgBonus?rgBonus(z,pd.p.p):0));e.classList.toggle("can",zEn&&!out)});
+ document.querySelectorAll("#sl [data-s]").forEach(e=>{const k=+e.dataset.s;const on=!!pd&&(pd.a||pd.both)&&G.sv[k]&&G.sv[k].hp>0;e.classList.toggle("allyc",on&&!(B.allyL||[]).includes(k));e.classList.toggle("allyp",on&&(B.allyL||[]).includes(k))});
+ v271Dim()}}catch(e){}return r}}
+
+// 인카운터 / 중거리 태그 변경
+try{const SW=n=>{const i=ROSTER.findIndex(r=>r.n==n);return i>=0&&RINFO[i]?RINFO[i]:null};
+ ["마리아","이사벨","미라","부르쟈","라이언"].forEach(n=>{const r=SW(n);if(!r)return;const t=r.t;const k=t.indexOf("원거리");if(k>=0)t[k]="중거리";else if(!t.includes("중거리"))t.push("중거리")});
+ ["폴트","팔콘","칼 라믄","아인 아스트리온","케이"].forEach(n=>{const r=SW(n);if(r&&!r.t.includes("중거리")){const k=r.t.indexOf("근거리"),k2=r.t.indexOf("원거리");const at=k2>=0?k2+1:k>=0?k+1:r.t.length;r.t.splice(at,0,"중거리")}});
+ {const r=SW("라이언");if(r&&!r.t.includes("근거리"))r.t.push("근거리")}
+}catch(e){console.error(e)}
+
+// ===== V271 카드 효과 변경 =====
+Object.assign(TD,{ml:t=>`표적 포함 가로 칸의 앞 ${t[2]}마리 ${t[1]} 피해`,bcell:t=>`표적과 1칸 이내의 모든 좀비 화상${nt(t[1])} 부여`,wx:()=>"아군 1명에게 소모한 에너지(최대 3)만큼 관통탄·소이탄·표식탄 중 골라 지급",wa:()=>"모든 아군에게 관통탄·소이탄·표식탄 중 2종을 골라 지급"});
+{const fix=(id,tk,d,c)=>{const o=C[id];if(!o)return;if(tk){o.tk=tk;o.f=()=>run(o.tk)}if(d)o.d=d;if(c!=null)o.c=c;delete o._dh};
+ fix("x0_5",[["ml",9,3]],"표적 포함 가로 칸의 앞 3마리 9 피해");
+ fix("x6_4",[["m",14,4]],"표적 포함 앞 4마리 14 피해");
+ fix("x6_8",[["a",19],["hunt",2]],"모든 좀비 19 피해, 사냥 2 부여");
+ fix("x3_8",null,"표적 10 피해, 표적과 1칸 이내의 모든 좀비 화상 4 부여");
+ fix("x15_3",null,null,1);
+ fix("x16_8",null,"에너지를 최소 1, 최대 3 소모: 표적 10 피해, 아군 1명에게 소모한 에너지만큼 관통탄·소이탄·표식탄 중 하나씩 골라 지급");
+ fix("x16_9",[["wa"],["m",12,4],["ea",2],["cda"]],"모든 아군에게 관통탄·소이탄·표식탄 중 2종을 골라 지급, 표적 포함 앞 4마리 12 피해, 전원 에너지 +2, 이번 턴 아군이 다음에 사용하는 카드 1장의 비용 -1")}
+
+// ===== 윌리엄: 탄약 지급 연출 =====
+try{document.head.insertAdjacentHTML("beforeend",`<style id="v271am">
+#ammov{position:fixed;inset:0;z-index:9000;background:#000b;display:flex;align-items:center;justify-content:center;animation:amfi .18s ease-out}
+@keyframes amfi{from{opacity:0}to{opacity:1}}
+#ammov .amb{width:min(92vw,420px);padding:16px 16px 14px;border:2px solid #AA8951;background:linear-gradient(#2d2f26,#1f211b);box-shadow:0 12px 40px #000,inset 0 0 0 2px #14150f;border-radius:4px;color:#e6e0cf}
+#ammov h3{margin:0 0 4px;font-size:17px;color:#ffe9a8}
+#ammov p{margin:0 0 12px;font-size:13px;color:#b9b29c}
+#ammov .amr{display:flex;gap:10px;justify-content:center}
+#ammov .amc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border:2px solid #4a4c3e;background:#15170f;color:#d8d2c0;border-radius:4px;cursor:pointer;font:700 13px sans-serif;transition:transform .12s,border-color .12s,background .12s}
+#ammov .amc:hover{transform:translateY(-2px)}
+#ammov .amc .sh{width:34px;height:58px;position:relative;transition:transform .25s}
+#ammov .amc .sh i{position:absolute;left:8px;right:8px;top:14px;bottom:0;border-radius:3px 3px 5px 5px;background:linear-gradient(90deg,#b9893a,#f0cf7a 40%,#8c6426)}
+#ammov .amc .sh b{position:absolute;left:8px;right:8px;top:0;height:18px;border-radius:50% 50% 2px 2px/80% 80% 2px 2px;background:var(--tip)}
+#ammov .amc.on{border-color:var(--tip);background:#23251a;box-shadow:0 0 14px var(--tip)}
+#ammov .amc.on .sh{transform:translateY(-5px) rotate(-6deg) scale(1.1);animation:amsp .5s ease-out}
+@keyframes amsp{0%{transform:rotate(0)}60%{transform:translateY(-8px) rotate(360deg) scale(1.2)}100%{transform:translateY(-5px) rotate(354deg) scale(1.1)}}
+#ammov .ams{margin:12px 0 4px;display:flex;gap:6px;justify-content:center;min-height:34px}
+#ammov .ams span{width:26px;height:30px;border:1px dashed #6a6a58;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:15px}
+#ammov .ams span.f{border:1px solid var(--tip);background:#ffffff10;animation:amld .3s ease-out}
+@keyframes amld{from{transform:translateY(-18px) scale(1.5);opacity:0}to{transform:none;opacity:1}}
+#ammov .amf{display:flex;gap:8px;margin-top:10px}
+#ammov .amf button{flex:1;padding:9px;border:1px solid #7F9A66;background:linear-gradient(#3A3D2E,#2B2D24);color:#eaf2d8;font:800 14px sans-serif;border-radius:3px;cursor:pointer}
+#ammov .amf button:disabled{opacity:.4;cursor:default}
+.amshell{position:fixed;z-index:9500;width:9px;height:17px;border-radius:2px 2px 4px 4px;pointer-events:none;box-shadow:0 0 8px currentColor}
+</style>`)}catch(_){}
+const AMV={p:{n:"관통탄",c:"#7fd8ff",e:"➤"},i:{n:"소이탄",c:"#ff9a4d",e:"✹"},m:{n:"표식탄",c:"#ffe14d",e:"◎"}};
+// 탄환 종류 고르기 (n종)
+function v271AmmoPick(n,cb){try{document.getElementById("ammov")&&document.getElementById("ammov").remove()}catch(_){}
+ n=Math.max(1,Math.min(3,n));let sel=[];const ov=document.createElement("div");ov.id="ammov";
+ ov.innerHTML=`<div class="amb"><h3>탄약 지급</h3><p>지급할 탄환을 ${n}종 고르세요. 고른 순서대로 장전됩니다.</p><div class="amr">${AMK.map(k=>`<button class="amc" data-k="${k}" style="--tip:${AMV[k].c}"><div class="sh"><b></b><i></i></div>${AMV[k].n}</button>`).join("")}</div><div class="ams">${Array.from({length:n},()=>`<span></span>`).join("")}</div><div class="amf"><button id="amx">취소</button><button id="amo" disabled>지급</button></div></div>`;
+ document.body.appendChild(ov);
+ const draw=()=>{ov.querySelectorAll(".amc").forEach(b=>b.classList.toggle("on",sel.includes(b.dataset.k)));ov.querySelectorAll(".ams span").forEach((s,i)=>{const k=sel[i];s.className=k?"f":"";s.style.setProperty("--tip",k?AMV[k].c:"");s.style.color=k?AMV[k].c:"";s.textContent=k?AMV[k].e:""});ov.querySelector("#amo").disabled=sel.length!=n};
+ ov.querySelectorAll(".amc").forEach(b=>b.onclick=()=>{const k=b.dataset.k,j=sel.indexOf(k);if(j>=0)sel.splice(j,1);else{if(sel.length>=n)sel.shift();sel.push(k)}try{bsx("ts",.25,0,0)}catch(_){}draw()});
+ ov.querySelector("#amx").onclick=()=>ov.remove();
+ ov.querySelector("#amo").onclick=()=>{const t=sel.slice();ov.remove();cb(t)}}
+// 윌리엄 → 아군으로 탄환이 날아가는 연출
+let amFxN=0;
+function v271AmFx(i,t){try{if(!AMV[t]||mode!="battle"||!G.sv[i])return;const wi=G.sv.findIndex(s=>s.n=="윌리엄"&&s.hp>0),to=sEl(i),from=wi>=0?sEl(wi):null;if(!to)return;const d=amFxN++%6*70,tr=to.getBoundingClientRect(),fr=(from||to).getBoundingClientRect();
+ const s=document.createElement("i");s.className="amshell";s.style.background=AMV[t].c;s.style.color=AMV[t].c;s.style.left=(fr.left+fr.width/2)+"px";s.style.top=(fr.top+fr.height/2)+"px";document.body.appendChild(s);
+ const dx=tr.left+tr.width/2-(fr.left+fr.width/2),dy=tr.top+tr.height/2-(fr.top+fr.height/2),ang=Math.atan2(dy,dx)*180/Math.PI+90;
+ const an=s.animate([{transform:`translate(0,0) rotate(${ang}deg) scale(.6)`,opacity:0},{transform:`translate(${dx*.5}px,${dy*.5-34}px) rotate(${ang+180}deg) scale(1.3)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) rotate(${ang+360}deg) scale(.8)`,opacity:1}],{duration:520,delay:d,easing:"cubic-bezier(.3,.6,.4,1)",fill:"both"});
+ an.onfinish=()=>{s.remove();try{burst(tr.left+tr.width/2-($("fd").getBoundingClientRect().left),tr.top+tr.height/2-($("fd").getBoundingClientRect().top),AMV[t].c,6,16)}catch(_){}};setTimeout(()=>{try{s.remove()}catch(_){}},1500+d)}catch(_){}}
+window.v271AmFx=v271AmFx;
+// 집중 보급 · 전면 재무장: 쓰기 전에 탄환을 고른다
+{const _pm=play;play=function(p,i){
+  try{if(B&&B.ph=="player"&&!B.auto&&!B.ammoPick&&B.pl[p]&&p==act()){const id=B.pl[p].hand[i],c=C[id];
+   if(c&&c.o!=-1&&(c.tk||[]).some(t=>t[0]=="wx"||t[0]=="wa")){const a=act(),need=c.x?xNeed(c):dcc(c,a);
+    if(B.en[a]>=need&&!fkBad(c)){const wa=c.tk.some(t=>t[0]=="wa"),N=wa?2:Math.min(3,Math.max(1,c.xmax?Math.min(c.xmax,B.en[a]):B.en[a]));
+     const myB=B,tgS=B.allyL?B.allyL.slice():null;
+     v271AmmoPick(N,types=>{if(B!==myB||B.ph!="player")return;B.ammoPick=types;if(tgS)B.allyL=tgS;try{play(p,i)}finally{B.ammoPick=null}});return}}}}catch(e){console.error(e)}
+  return _pm.apply(this,arguments)}}
+
+// ===== V271 사거리 시스템 =====
+// 카드마다 사거리(칸)가 있다. 사거리 안(방어선에서 N칸 이내)의 좀비만 공격할 수 있고, 광역기도 사거리 안의 좀비만 맞는다.
+const RNG_SRC={
+ "레이븐":[[6,"제압 사격","연발 소탕"],[7,"속사","점사","조준 사격","엄폐 사격"],[8,"최후의 일발","관통탄"],[9,"저격","최후의 명령"]],
+ "마리아":[[5,"알코올 투척","마취탄"]],
+ "이사벨":[[5,"성화","성수 뿌리기"],[6,"화염 낙인","심판의 불길","정화의 불"],[7,"신벌"]],
+ "잭":[[2,"개머리판 타격"],[5,"화염병","화염방사","불쏘시개 투척","힘줄 태우기"],[6,"강한 방사","대형 화염탄","연쇄적 화염"],[7,"프로메테우스","Προμηθεύς"]],
+ "브라이언":[[7,"사격","다중 사격","정밀 사격","경고 사격","소탕 사격"],[5,"화살 세례"],[8,"관통 사격","헤드샷","데이지"]],
+ "미라":[[5,"따끔한 용액","마비 가루","독성 물약"]],
+ "마틴":[[3,"방패 강타","몸통 박치기","방패 돌격"],[4,"수호신"]],
+ "돈 마르켄":[[4,"연료 분사"],[5,"헤드라이트"],[6,"화물 투척"],["T","트럭 돌진","타이어 마찰","급발진","드리프트","대형 범퍼","로드킬","풀 스로틀"]],
+ "폴트":[[6,"철조망 설치","불타는 철조망","요새화"],[7,"수제작 권총"]],
+ "부르쟈":[[5,"금화 회수","용병 고용","투자"],[6,"미다스의 손"]],
+ "바살로냐":[[2,"찌르기","연속 찌르기"],[3,"도발적 자세","일섬","약점 노출","결투 신청"],[4,"레이피어 난무","급소 찌르기"],[5,"로맨틱 피니시"]],
+ "무스터프":[[2,"박치기","어깨치기"],[4,"돌진","부수기","폭주"],[6,"탈옥"]],
+ "한서진":[[2,"문짝 밀치기"]],
+ "라이언":[[3,"검격","일점사","총검술","이연참"],[4,"연사","전열 파괴"],[5,"전장의 사자"]],
+ "윌리엄":[[7,"라이플 사격","정밀 사격"],[8,"집중 보급","전면 재무장"]],
+ "팔콘":[["F3","가볍게 털기"],["F4","흩어지는 이성"],["F5","델타를 위하여"],[8,"마지막 방어선"]],
+ "프란테로":[[7,"저지 사격","총공세"],[8,"팔코부대 진군"]],
+ "칼 라믄":[[2,"기습의 일격","틈새 찌르기"],[3,"모래 뿌리기","독극물 흩뿌리기"],[5,"더러운 입담"],[6,"권총 격발"]],
+ "아인 아스트리온":[[3,"잔상 베기","빈틈 베기","뒤틀림"],[4,"일섬","연참","뒤틀린 잔상참","흑성의 잔상","별자리 새기기"],[5,"흑성참"]],
+ "케이":[[2,"프라이팬 강타"],[4,"특제 매운 양념","특별 마약 소스"],[5,"불꽃 숙성","마약 조리","플레임 플람베"],[6,"Bull'sCook (feat. 불스요리)"]],
+ "블러쉬":[[3,"잔칼질","얕은 상처","상처 벌리기","마무리 일격","피 흩뿌리기","약점 찌르기","붉은 달의 방식"],[4,"피 냄새를 맡은 사냥개","출혈 유도","붉은 달에 바치는 충성"]],
+ "와이터":[[2,"육중한 주먹"],[3,"발구르기","피 묻은 난타"],[4,"피바람","무차별 난타","진형 붕괴","피투성이"],[5,"붉은 달의 덩치"]],
+ "문 로베르투스":[[2,"이혈섬","회전참"],[4,"혈월 연참","피의 회오리","블러드문","학살"],[5,"붉은 달의 포도주"],[6,"견제 사격","빈틈 사격"]],
+ "레드":[[6,"탄환 흥정"],[7,"은제 탄환"]]
+};
+const RNG_TD={w_drill:1,w_saw:1,w_cannon:3,w_gl:4}; // 튜르듀스 로봇 파츠(표시용)
+const rgNorm=s=>String(s).replace(/\s+/g,"");
+let RNGID=null,RNGN=-1;
+function rngBuild(){const n=Object.keys(C).length;if(RNGID&&RNGN===n)return;RNGN=n;RNGID={};
+ ROSTER.forEach((r,ri)=>{const src=RNG_SRC[r.n];if(!src)return;const ids=(r.c||[]).concat(Object.keys(window.MYC||{}).filter(k=>window.MYC[k]===ri&&C[k]));
+  src.forEach(([v,...names])=>names.forEach(nm=>ids.forEach(id=>{if(C[id]&&rgNorm(C[id].n)==rgNorm(nm))RNGID[id]=v})))})}
+// 카드의 현재 사거리 (없으면 null = 제한 없음)
+function cardRng(id,p){try{rngBuild();let R=RNGID[id];if(R==null)return null;
+ if(R==="T"){const s=G.sv[p],t=s&&s.tk,r=t&&t.max?Math.max(0,Math.min(1,t.hp/t.max)):1;R=Math.max(3,Math.min(8,Math.round(3+5*(r-.3)/.7)))}
+ else if(typeof R=="string"&&R[0]=="F"){const s=G.sv[p];R=+R.slice(1)+Math.min(2,(s&&s.fh)||0)}
+ if(B&&B.bf&&B.bf[p]&&B.bf[p].some(b=>b.k=="focus"))R+=1;
+ return R}catch(_){return null}}
+// 표시용 (로봇 파츠 카드도 포함)
+function cardRngShow(id,p){const R=cardRng(id,p);if(R!=null)return R;try{const c=C[id],t=c&&c.tk&&c.tk[0];if(t&&t[0]=="tdb"&&RNG_TD[t[1]]!=null)return RNG_TD[t[1]]}catch(_){}return null}
+const RGSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12 1.5v4.5M12 18v4.5M1.5 12H6M18 12h4.5"/></svg>';
+function rgBadge(id,p){rngBuild();let lab=null;const v=RNGID[id];
+ if(p===-1&&v!=null){if(v==="T")lab="3~8";else if(typeof v=="string"&&v[0]=="F")lab=(+v.slice(1))+"~"+(+v.slice(1)+2)}
+ if(lab==null){const R=cardRngShow(id,p==null?(typeof B!="undefined"&&B&&B.ph?B.ord[B.ai]:null):(p===-1?null:p));if(R==null)return "";lab=R}
+ return `<i class="rgb" title="사거리 ${lab}칸">${RGSVG}<b>${lab}</b></i>`}
+window.rgBadge=rgBadge;window.cardRng=cardRng;window.RNG_SRC=RNG_SRC;window.rgGet=()=>{rngBuild();return RNGID};
+// 사거리 안에 적이 있는가 (필드 전체 기준)
+const rgBonus=(z,p)=>{try{if(p!=null&&G.sv[p]&&G.sv[p].n=="아인 아스트리온"&&PO("아인 아스트리온")&&z.aimT>0){const n=z.aimN||0;return n>=7?3:n>=4?2:n>=1?1:0}}catch(_){}return 0};window.rgBonus=rgBonus;
+const rgHas=(R,p)=>B.zs.some(z=>z.hp>0&&!(z.hide>0)&&!(z.k=="du"&&!duOut(z))&&!ZT[z.k].car&&z.d<=R+rgBonus(z,p));
+
+// 카드를 쓰는 동안만 좀비 목록(alive)을 사거리 안으로 제한
+{const _pl=play;play=function(p,i){let R=null,c=null;
+  try{if(B&&B.ph=="player"&&B.pl[p]){const id=B.pl[p].hand[i];c=C[id];if(c&&p==act()){R=cardRng(id,p);
+    if(R!=null){const alt=(c.tk||[]).some(t=>["judg","kc_bull"].includes(t[0]));
+     if(!alt&&!rgHas(R,p)){B.m=`사거리 ${R}칸 안에 적이 없어 ${c.n}을(를) 쓸 수 없습니다`;paint();return}}}}}catch(e){console.error(e);R=null}
+  if(R==null||!c)return _pl.apply(this,arguments);
+  const f0=c.f,my=B;c.f=function(){my.rgv=R;my.rgP=p;try{return f0.apply(this,arguments)}finally{my.rgv=null;my.rgP=null}};
+  try{return _pl.apply(this,arguments)}finally{c.f=f0;if(my){my.rgv=null;my.rgP=null}}}}
+
+// 사거리 밖 좀비는 표적으로 지정할 수 없다
+{const _zc=zClick;zClick=function(id,e){try{const pd=v271Pend();if(pd&&!pd.a&&!pd.s&&!pd.fq){const R=cardRng(pd.id,pd.p.p),z=B.zs.find(q=>q.id===id);if(R!=null&&z&&z.d>R+rgBonus(z,pd.p.p)){B.m=`사거리 밖입니다 (사거리 ${R}칸 · 이 좀비는 ${z.d}칸)`;paint();return}}}catch(_){}return _zc.apply(this,arguments)}}
+
+// 카드 위에 마우스를 올리면 사거리 밖 좀비가 흐려진다
+window.__rgH=null;
+document.addEventListener("mouseover",e=>{try{if(mode!="battle"||!B)return;const c=e.target.closest&&e.target.closest("#tray .card[data-h]");const nh=c?{p:+c.dataset.p,h:+c.dataset.h}:null;if((nh&&window.__rgH&&nh.p==__rgH.p&&nh.h==__rgH.h)||(!nh&&!window.__rgH))return;window.__rgH=nh;v271Dim()}catch(_){}});
+function v271Dim(){try{if(!B||mode!="battle")return;const pd=v271Pend();let R=null,rp=null;if(pd&&!pd.a&&!pd.s&&!pd.fq&&pd.id){R=cardRng(pd.id,pd.p.p);rp=pd.p.p}else if(window.__rgH&&B.pl[__rgH.p]){const id=B.pl[__rgH.p].hand[__rgH.h];if(id){R=cardRng(id,__rgH.p);rp=__rgH.p}}
+ document.querySelectorAll("#zl .z").forEach(e=>{const zid=+(e.id||"").replace(/^z/,""),z=B.zs.find(q=>q.id===zid);e.classList.toggle("oor",R!=null&&!!z&&z.d>R+rgBonus(z,rp))})}catch(_){}}
+window.v271Dim=v271Dim;
+function v271ZcBadge(){try{const P=document.getElementById("selpanel");if(!P)return;const i=focusSel,r=ROSTER[i];if(!r)return;const ids=(r.c||[]).concat(Object.keys(window.MYC||{}).filter(k=>window.MYC[k]===i&&C[k]));
+ P.querySelectorAll(".zcl > .zc").forEach(el=>{if(el.querySelector(".rgb"))return;const nm=((el.querySelector(".zkh b")||{}).textContent||"").trim();const id=ids.find(x=>C[x]&&C[x].n===nm);if(!id)return;const h=rgBadge(id,-1);const k=el.querySelector(".zkh");if(h&&k)k.insertAdjacentHTML("beforeend",h)})}catch(e){console.error(e)}}
+{const _fs2=fillSel;fillSel=function(browse){const r=_fs2.apply(this,arguments);v271ZcBadge();return r}}
+
+// 포탑 사거리: 일반 포탑 5칸, 중기관포 6칸 (paint 후 처리는 fireTurrets 소스에서 직접 적용)
+
+// 카드 표시: 사거리 아이콘
+{const _ch=cardHTML;cardHTML=function(id,i,flat){let h=_ch.apply(this,arguments);try{const b=rgBadge(id);if(b)h=h.replace('<span class="o">',b+'<span class="o">').replace('<div class="card ','<div class="card hasrg ')}catch(_){}return h}}
+try{document.head.insertAdjacentHTML("beforeend",`<style id="v271rg">
+.card .rgb,.zkh .rgb{display:inline-flex;align-items:center;gap:2px;color:#e8c77a;font-style:normal;line-height:1}
+.card .rgb{position:absolute;right:6px;bottom:24px;padding:1px 4px 1px 2px;border:1px solid #e8c77a66;border-radius:3px;background:#0007;z-index:2}
+.card .rgb svg,.zkh .rgb svg{width:13px;height:13px;flex:none}
+.card .rgb b,.zkh .rgb b{font-size:11.5px;font-weight:800;color:#ffe9a8}
+.zkh .rgb{margin-left:6px;padding:1px 5px 1px 3px;border:1px solid #e8c77a55;border-radius:3px;background:#0005}
+</style>`)}catch(_){}
+
+// ===== 아인 아스트리온: 보랏빛 검기와 별빛 · 잔상이 대신 공격하는 연출 =====
+try{document.head.insertAdjacentHTML("beforeend",`<style id="v271ain">
+.ainfx{position:fixed;z-index:9400;pointer-events:none;left:0;top:0}
+.ainfx.bl{height:7px;border-radius:4px;transform-origin:0 50%;background:linear-gradient(90deg,transparent,#5a2bd6 30%,#b57bff 70%,#f3e6ff);box-shadow:0 0 14px #9b5cff,0 0 4px #fff}
+.ainfx.arc{width:70px;height:70px;border-radius:50%;border:5px solid transparent;border-top-color:#e5ccff;border-right-color:#9b5cff66;box-shadow:0 -2px 14px #b57bff;filter:drop-shadow(0 0 6px #9b5cff)}
+.ainfx.st{font-size:14px;font-weight:700;line-height:1;text-shadow:0 0 6px #b57bff}
+.ainfx.gh{width:46px;height:46px;opacity:0;filter:drop-shadow(0 0 8px #b57bff) saturate(1.6) hue-rotate(24deg) brightness(1.2);mix-blend-mode:screen}
+.ainfx.gh *{pointer-events:none}
+</style>`)}catch(_){}
+function v271Star(x,y,n,rad){const C=["#ffffff","#e8d6ff","#b57bff","#ffe9a8"];for(let i=0;i<n;i++){const s=document.createElement("i");s.className="ainfx st";s.textContent=Math.random()<.5?"✦":"✧";s.style.color=C[i%4];s.style.left=(x-6)+"px";s.style.top=(y-6)+"px";document.body.appendChild(s);const g=Math.random()*6.283,R=(rad||34)*(.5+Math.random()*.9);
+  s.animate([{opacity:0,transform:"translate(0,0) scale(.3) rotate(0)"},{opacity:1,offset:.25,transform:`translate(${Math.cos(g)*R*.4}px,${Math.sin(g)*R*.4}px) scale(1.4) rotate(90deg)`},{opacity:0,transform:`translate(${Math.cos(g)*R}px,${Math.sin(g)*R-8}px) scale(.4) rotate(220deg)`}],{duration:620+Math.random()*300,delay:Math.random()*80,easing:"ease-out"}).onfinish=()=>s.remove()}}
+function v271AinCut(tx,ty,ang,delay){const a=document.createElement("i");a.className="ainfx arc";a.style.left=(tx-35)+"px";a.style.top=(ty-35)+"px";document.body.appendChild(a);
+ a.animate([{opacity:0,transform:`rotate(${ang-70}deg) scale(.4)`},{opacity:1,offset:.3,transform:`rotate(${ang}deg) scale(1.15)`},{opacity:0,transform:`rotate(${ang+60}deg) scale(1.35)`}],{duration:380,delay:delay||0,easing:"ease-out",fill:"both"}).onfinish=()=>a.remove();setTimeout(()=>v271Star(tx,ty,7,36),(delay||0)+120)}
+function v271AinFx(c,a){try{if(!c||!G.sv[a]||G.sv[a].n!="아인 아스트리온"||mode!="battle")return;const ids=[...new Set(B.hit||[])],els=ids.map(i=>document.getElementById("z"+i)).filter(Boolean);if(!els.length)return;
+ const src=sEl(a);if(!src)return;const sr=src.getBoundingClientRect(),sx=sr.left+sr.width/2,sy=sr.top+sr.height/2;
+ const prim=(B.t0&&document.getElementById("z"+B.t0.id))||els[0];
+ els.slice(0,9).forEach((el,k)=>{const r=el.getBoundingClientRect(),tx=r.left+r.width/2,ty=r.top+r.height/2,dx=tx-sx,dy=ty-sy,L=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)*180/Math.PI;
+  if(el===prim||els.length==1){
+   const b=document.createElement("i");b.className="ainfx bl";b.style.left=sx+"px";b.style.top=(sy-3)+"px";b.style.width=L+"px";document.body.appendChild(b);
+   b.animate([{opacity:0,transform:`rotate(${ang}deg) scaleX(0)`},{opacity:1,offset:.3,transform:`rotate(${ang}deg) scaleX(1)`},{opacity:0,transform:`rotate(${ang}deg) scaleX(1) scaleY(.2)`}],{duration:420,easing:"ease-out",fill:"both"}).onfinish=()=>b.remove();
+   v271AinCut(tx,ty,ang+90,150);v271Star(sx,sy,6,30)}
+  else{ // 잔상이 대신 달려가 벤다
+   const g=document.createElement("div");g.className="ainfx gh";g.style.left=(sx-23)+"px";g.style.top=(sy-23)+"px";const ic=src.cloneNode(true);ic.style.cssText="width:46px;height:46px;margin:0;transform:none;position:static";g.appendChild(ic);document.body.appendChild(g);
+   const dl=60+k*70;
+   g.animate([{opacity:0,transform:"translate(0,0) scale(.8)"},{opacity:.75,offset:.15,transform:"translate(0,0) scale(1)"},{opacity:.75,offset:.7,transform:`translate(${dx}px,${dy}px) scale(1)`},{opacity:0,transform:`translate(${dx}px,${dy}px) scale(1.15)`}],{duration:520,delay:dl,easing:"cubic-bezier(.3,.7,.3,1)",fill:"both"}).onfinish=()=>g.remove();
+   v271AinCut(tx,ty,ang+90+(k%2?40:-40),dl+330)}});
+ }catch(e){console.error(e)}}
+{const _fa=window.fx;window.fx=function(c,a){const r=_fa.apply(this,arguments);try{v271AinFx(c,a)}catch(_){}return r}}
+
 // ===== V269 전투 배경음: 바다 루트 · 사막(무법자 열차) 루트 · 인카운터/정예 · 분기점/던전 보스 =====
 Object.assign(BGMD,{sea:"audio/bgmd_sea.mp3",dst:"audio/bgmd_dst.mp3",hor:"audio/bgmd_hor.mp3",brb:"audio/bgmd_brb.mp3"});
 Object.assign(BGMV,{sea:.28,dst:.27,hor:.22,brb:.25});
@@ -7131,18 +7356,18 @@ Object.assign(BGMV,{sea:.28,dst:.27,hor:.22,brb:.25});
 // ===== V268 거점 테마 확장: 탈출·맵·이벤트·상점·작업대·설정·전투 HUD + 애니메이션 =====
 SVART.warn=`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 8L94 88H6Z" fill="#AA8951" stroke="#1E1810" stroke-width="5" stroke-linejoin="round"/><path d="M50 22L82 80H18Z" fill="none" stroke="#1E1810" stroke-width="2" opacity=".5"/><rect x="45" y="38" width="10" height="26" rx="2" fill="#1E1810"/><circle cx="50" cy="73" r="5.5" fill="#1E1810"/><path d="M12 92l14-6M88 92l-12-5" stroke="#8C3932" stroke-width="3" opacity=".6"/></svg>`;
 SVART.lock=`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M30 46V32a20 20 0 0140 0v14" fill="none" stroke="#6E6A5E" stroke-width="9"/><rect x="20" y="44" width="60" height="46" rx="6" fill="#4A463A" stroke="#1A1914" stroke-width="4"/><circle cx="50" cy="62" r="7" fill="#1A1914"/><rect x="47" y="64" width="6" height="14" fill="#1A1914"/></svg>`;
-const SVT_M=["escape","csetup","map","shop","event","rest","item","reward","recruit","store","battle"],SVT_BG=["escape","csetup","map","shop","event","rest","item","reward"],SVT_IN=["menu","escape","map","event","shop"];
+const SVT_M=["escape","csetup","map","shop","event","rest","item","reward","recruit","store","battle"],SVT_BG=["escape","csetup"],SVT_RUN=["map","shop","event","rest","item","reward"],SVT_IN=["menu","escape","map","event","shop"];
 let svtPrev=null,svtInT=0;
 function svTheme(){try{const ap=document.getElementById("app");if(!ap)return;
  [...ap.classList].forEach(c=>{if(/^svt-/.test(c))ap.classList.remove(c)});
  const mm=(mode=="dgn"&&window.tdDgOn&&tdDgOn())?"map":mode;const on=SVT_M.includes(mm);ap.classList.toggle("svt",on);if(on)ap.classList.add("svt-"+mm);
- if(SVT_BG.includes(mm))docBg(true);
+ if(SVT_BG.includes(mm))docBg(true);else if(SVT_RUN.includes(mm))docBg(false);
  if(mode!==svtPrev){svtPrev=mode;if(SVT_IN.includes(mm)){ap.classList.add("svin");clearTimeout(svtInT);svtInT=setTimeout(()=>ap.classList.remove("svin"),1200)}else ap.classList.remove("svin")}
  if(mode=="escape"){const put=(el,k)=>{if(el&&!el.querySelector(".mart"))el.insertAdjacentHTML("afterbegin",`<i class="mart mart-${k}">${SVART[k]}</i>`)};
   put(document.getElementById("e2"),"map");put(document.getElementById("e4"),"crate");put(document.getElementById("e5"),"warn");ap.querySelectorAll(".mt.t-off").forEach(b=>put(b,"lock"))}
 }catch(e){console.error(e)}}
 {const _r8=render;render=function(){const r=_r8.apply(this,arguments);svTheme();return r}}
-{const _db2=docDecor;docDecor=function(){const r=_db2.apply(this,arguments);try{if(SVT_BG.includes(mode))docBg(true)}catch(_){}return r}}
+{const _db2=docDecor;docDecor=function(){const r=_db2.apply(this,arguments);try{if(SVT_BG.includes(mode))docBg(true);else if(SVT_RUN.includes(mode))docBg(false)}catch(_){}return r}}
 // 팝업(설정·가방 등)이 열려 있으면 화면 위쪽 뒤로 버튼을 숨김
 {const seen=o=>{try{const c=getComputedStyle(o);if(c.display=="none"||c.visibility=="hidden"||parseFloat(c.opacity)<.05)return false;const r=o.getBoundingClientRect();return r.width>20&&r.height>20&&(o.textContent||"").trim().length>0}catch(_){return false}};
  const upd=()=>{try{const n=[...document.body.children].some(x=>x.classList&&(x.classList.contains("ov")||x.id=="bagov")&&seen(x));document.body.classList.toggle("svovon",n)}catch(_){}};
