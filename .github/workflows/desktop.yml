@@ -78,4 +78,5 @@ jobs:
             - 윈도우: EscapeFromDeath-win-x64.exe (실행 시 "Windows의 PC 보호" 창이 뜨면 「추가 정보 → 실행」)
             - 맥: EscapeFromDeath-mac-universal.dmg (처음 열 때 우클릭 → 열기)
             조작: F11 전체 화면 · F5 새로고침
+            앱은 켤 때마다 인터넷에서 최신 게임을 자동으로 받아 실행합니다. (게임 업데이트 때 다시 설치할 필요 없음)
           files: out/*
