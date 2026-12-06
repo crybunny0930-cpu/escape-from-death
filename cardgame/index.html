@@ -36,6 +36,7 @@ a{color:var(--gold2)}
 .hero h1 b{display:block;color:var(--gold2);font-weight:700}
 .hero p{margin:0 auto 6px;color:var(--dim)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 0}
+.play{display:inline-block;margin-top:20px;background:var(--gold);color:#1b1404;font-weight:800;text-decoration:none;padding:12px 26px;border-radius:999px;box-shadow:0 8px 24px #d8b25a44}.play:hover{background:var(--gold2)}
 .chip{border:1px solid var(--line);background:#0006;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:500}
 .fan{position:relative;height:clamp(250px,40vw,420px);margin:34px auto 0;max-width:760px}
 .fan img{position:absolute;bottom:-14%;left:50%;width:clamp(130px,21vw,210px);aspect-ratio:650/1039;border-radius:10px;box-shadow:0 18px 40px #000c,0 0 0 1px #0008;transform-origin:50% 120%;transition:transform .35s ease}
@@ -123,6 +124,7 @@ footer{padding:32px max(5vw,16px);color:var(--dim);font-size:14px;text-align:cen
     <p>세 장의 몬스터를 필드에 세우고, 가운데 카드끼리 번갈아 맞붙는 다크 판타지 대전 카드게임.</p>
     <p>가위바위보 상성과 아이템 카드를 읽는 심리전이 핵심입니다.</p>
     <div class="chips"><span class="chip">2인 대전</span><span class="chip">1인 30장</span><span class="chip">먼저 2판 승리</span></div>
+    <a class="play" href="play.html">컴퓨터와 대전하기 →</a>
     <div class="fan" aria-hidden="true">
       <img src="cards/knight1.webp" alt=""><img src="cards/warrior2.webp" alt=""><img src="cards/hero.webp" alt=""><img src="cards/wizard2.webp" alt=""><img src="cards/back-monster.webp" alt="">
     </div>
@@ -130,7 +132,7 @@ footer{padding:32px max(5vw,16px);color:var(--dim);font-size:14px;text-align:cen
 </header>
 
 <nav aria-label="목차"><div class="scroll">
-  <a href="#intro">게임 소개</a><a href="#parts">구성물</a><a href="#cards">카드 도감</a><a href="#rules">상성·보너스</a><a href="#setup">준비·진행</a><a href="#battle">전투</a><a href="#damage">피해 계산</a><a href="#calc">피해 계산기</a>
+  <a href="#intro">게임 소개</a><a href="#parts">구성물</a><a href="#cards">카드 도감</a><a href="#rules">상성·보너스</a><a href="#setup">준비·진행</a><a href="#battle">전투</a><a href="#damage">피해 계산</a><a href="#calc">피해 계산기</a><a href="play.html" style="color:var(--gold2)">▶ 플레이</a>
 </div></nav>
 
 <main>
