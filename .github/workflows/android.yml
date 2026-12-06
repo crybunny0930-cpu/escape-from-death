@@ -1,0 +1,93 @@
+name: 안드로이드 앱 빌드
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "audio/**"
+      - "fonts/**"
+      - "icons/**"
+      - "mobile/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-build
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: 게임 파일을 앱 폴더로 복사
+        run: |
+          mkdir -p mobile/www
+          cp index.html manifest.json mobile/www/
+          cp -r audio fonts icons mobile/www/
+
+      - name: 안드로이드 프로젝트 만들기
+        working-directory: mobile
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx cap sync android
+
+      - name: 앱 아이콘 · 버전 · 화면 설정
+        working-directory: mobile/android
+        run: |
+          RES=app/src/main/res
+          rm -rf $RES/mipmap-anydpi-v26
+          for p in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
+            set -- $p
+            mkdir -p $RES/mipmap-$1
+            convert ../www/icons/icon-512.png -resize $2x$2 $RES/mipmap-$1/ic_launcher.png
+            cp $RES/mipmap-$1/ic_launcher.png $RES/mipmap-$1/ic_launcher_round.png
+            rm -f $RES/mipmap-$1/ic_launcher_foreground.png
+          done
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" app/build.gradle
+          grep -n "versionCode\|versionName" app/build.gradle
+
+      - name: apk 만들기 (테스트 서명)
+        working-directory: mobile/android
+        run: |
+          mkdir -p ~/.android
+          cp ../debug.keystore ~/.android/debug.keystore
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon -q
+          mkdir -p ../../out
+          cp app/build/outputs/apk/debug/app-debug.apk ../../out/EscapeFromDeath-android.apk
+          ls -la ../../out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EscapeFromDeath-android
+          path: out/*.apk
+
+      - name: Releases 「안드로이드 앱 (최신)」 갱신
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: 안드로이드 앱 (최신)
+          make_latest: false
+          body: |
+            Escape from Death 안드로이드 앱 — main 브랜치의 최신 게임으로 자동 생성된 설치 파일입니다.
+            - 휴대폰에서 EscapeFromDeath-android.apk 를 받아 설치하세요. ("출처를 알 수 없는 앱" 허용 필요)
+            - 새 버전은 기존 앱 위에 덮어 설치되며 저장 데이터는 유지됩니다.
+            - 테스트용 서명입니다. (구글 플레이 출시본 아님)
+          files: out/*.apk
