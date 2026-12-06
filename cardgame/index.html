@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>다크 판타지 카드게임 규칙서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 촛불 아래 펼친 고서 — 조용하고 장엄하게, 규칙은 또렷하게.
+   IDEA: 카드 상자 속 규칙서. 카드 뒷면의 금빛 마름모 테두리가 페이지 전체의 장식이 된다.
+   PICTURE: 첫 화면에 몬스터 카드 다섯 장이 부채꼴로 펼쳐진 손패.
+   COLOUR and TYPE: 깊은 먹보라 바탕, 카드 뒷면의 금색, 아이템 뒷면의 보라 / Gowun Batang 제목 + Noto Sans KR 본문.
+   LAYOUT: 상단 손패 히어로 → 목차 → 카드 도감 → 상성 삼각형 → 규칙 → 피해 계산기. */
+:root{color-scheme:dark;--bg:#14101b;--bg2:#1c1626;--panel:#221b2e;--line:#3b3150;--ink:#ece6f3;--dim:#a99fba;--gold:#d8b25a;--gold2:#f1d48a;--vio:#7c5bbf;
+--kn:#c8402f;--wa:#2f62a8;--wz:#2f7f45;--he:#b8962c;--eq:#4f5868;--it:#6d4b9c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{font-family:"Gowun Batang",serif;line-height:1.15;text-wrap:balance;margin:0 0 .5em}
+h2{font-size:clamp(28px,4vw,40px);color:var(--gold2)}
+h3{font-size:21px;margin-top:1.6em}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--gold2)}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.alt{background:var(--bg2)}
+/* hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 110%,#3a2a55 0%,#1a1424 55%,#0d0a12 100%);padding-bottom:0}
+.hero::before{content:"";position:absolute;inset:18px;border:1px solid #d8b25a55;pointer-events:none}
+.hero .wrap{position:relative;text-align:center}
+.hero small{display:block;color:var(--gold);font-weight:700;letter-spacing:.04em;margin-bottom:10px}
+.hero h1{font-size:clamp(36px,6.2vw,60px);color:var(--ink);margin-bottom:14px}
+.hero h1 b{display:block;color:var(--gold2);font-weight:700}
+.hero p{margin:0 auto 6px;color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 0}
+.chip{border:1px solid var(--line);background:#0006;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:500}
+.fan{position:relative;height:clamp(250px,40vw,420px);margin:34px auto 0;max-width:760px}
+.fan img{position:absolute;bottom:-14%;left:50%;width:clamp(130px,21vw,210px);aspect-ratio:650/1039;border-radius:10px;box-shadow:0 18px 40px #000c,0 0 0 1px #0008;transform-origin:50% 120%;transition:transform .35s ease}
+.fan img:nth-child(1){transform:translateX(-50%) rotate(-24deg)}
+.fan img:nth-child(2){transform:translateX(-50%) rotate(-12deg)}
+.fan img:nth-child(3){transform:translateX(-50%) rotate(0) translateY(-14px);z-index:2}
+.fan img:nth-child(4){transform:translateX(-50%) rotate(12deg)}
+.fan img:nth-child(5){transform:translateX(-50%) rotate(24deg)}
+.fan:hover img:nth-child(1){transform:translateX(-50%) rotate(-30deg)}
+.fan:hover img:nth-child(5){transform:translateX(-50%) rotate(30deg)}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:#0f0c15ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;max-width:1180px;margin:0 auto;padding:6px max(2vw,10px);overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:var(--dim);text-decoration:none;padding:10px 12px;font-size:15px;font-weight:500;border-radius:6px}
+nav a:hover,nav a:focus-visible{color:var(--gold2);background:#ffffff0d}
+@media(max-width:900px){nav{position:static}}
+/* callouts and tables */
+.win{border:1px solid var(--gold);background:linear-gradient(90deg,#d8b25a1f,transparent);padding:16px 20px;border-radius:8px;max-width:760px}
+.win b{color:var(--gold2)}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0 6px}
+.tbl th{text-align:left;color:var(--gold);font-weight:700;border-bottom:1px solid var(--gold);padding:10px 12px;white-space:nowrap}
+.tbl td{border-bottom:1px solid var(--line);padding:10px 12px;vertical-align:top}
+.tbl td.n,.tbl th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl tfoot td{font-weight:800;color:var(--gold2);border-bottom:0}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 9px;border-radius:999px;color:#fff;white-space:nowrap}
+.t-kn{background:var(--kn)}.t-wa{background:var(--wa)}.t-wz{background:var(--wz)}.t-he{background:var(--he);color:#1b1404}.t-eq{background:var(--eq)}.t-it{background:var(--it)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px 40px;align-items:start}
+/* gallery */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 22px}
+.filters button{font:inherit;font-size:15px;font-weight:500;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 18px;min-height:44px;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--gold);color:#1b1404;border-color:var(--gold);font-weight:700}
+.filters button:focus-visible,.card:focus-visible,.calc select:focus-visible,.calc input:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.card{all:unset;cursor:zoom-in;display:block;border-radius:10px;transition:transform .2s}
+.card:hover{transform:translateY(-4px)}
+.card img{display:block;width:100%;height:auto;aspect-ratio:650/1039;border-radius:10px;box-shadow:0 10px 24px #0009}
+.card span{display:flex;justify-content:space-between;gap:6px;font-size:14px;margin-top:8px;color:var(--dim)}
+.card span b{color:var(--ink);font-weight:700}
+dialog{border:0;padding:0;background:transparent;max-width:min(92vw,440px)}
+dialog::backdrop{background:#07050bdd}
+dialog img{display:block;width:100%;border-radius:14px;box-shadow:0 20px 60px #000}
+dialog p{color:var(--ink);text-align:center;margin:12px auto 0}
+dialog button{position:absolute;top:-6px;right:-6px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:22px;cursor:pointer}
+/* triangle */
+.tri{width:100%;max-width:420px;display:block;margin:0 auto}
+.tri text{font-family:"Noto Sans KR",sans-serif}
+/* steps */
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s;max-width:760px}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 52px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:34px;height:34px;background:var(--gold);color:#1b1404;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);display:grid;place-items:center;font-weight:800;font-size:14px}
+ol.steps li::after{content:"";position:absolute;left:16px;top:38px;bottom:4px;border-left:1px dashed var(--line)}
+ol.steps li:last-child::after{display:none}
+.note{color:var(--dim);font-size:15px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.box ul{margin:0;padding-left:1.1em}.box li{margin-bottom:6px}
+/* calculator */
+.calc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:clamp(18px,3vw,32px)}
+.calc label{display:block;font-size:14px;color:var(--dim);margin-bottom:14px}
+.calc select{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+.opts{display:grid;gap:4px}
+.opts label{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;margin:0;min-height:40px;cursor:pointer}
+.opts input{width:20px;height:20px;accent-color:var(--gold)}
+.opts label.off{opacity:.45;cursor:not-allowed}
+.res{text-align:center;display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--line);padding-left:28px}
+.res .big{font-family:"Gowun Batang",serif;font-size:clamp(64px,10vw,104px);line-height:1;color:var(--gold2)}
+.res .f{font-size:18px;font-weight:700;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+.res .why{color:var(--dim);font-size:14px;margin:0 auto}
+.hp{display:flex;justify-content:center;gap:6px;margin:14px 0 6px;flex-wrap:wrap}
+.hp i{width:22px;height:22px;border-radius:5px;background:#e05a4b;box-shadow:inset 0 -3px 0 #0004}
+.hp i.lost{background:#3a2f45}
+.hp i.saved{background:var(--gold)}
+@media(max-width:700px){.calc{grid-template-columns:1fr}.res{border-left:0;border-top:1px solid var(--line);padding:22px 0 0}}
+footer{padding:32px max(5vw,16px);color:var(--dim);font-size:14px;text-align:center;border-top:1px solid var(--line)}
+@media(max-width:600px){.tbl{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--gold);font-size:13px}.stack td:empty{display:none}.cards{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero" id="top">
+  <div class="wrap">
+    <small>규칙서 v7</small>
+    <h1>기사, 전사, 마법사<b>그리고 영웅</b></h1>
+    <p>세 장의 몬스터를 필드에 세우고, 가운데 카드끼리 번갈아 맞붙는 다크 판타지 대전 카드게임.</p>
+    <p>가위바위보 상성과 아이템 카드를 읽는 심리전이 핵심입니다.</p>
+    <div class="chips"><span class="chip">2인 대전</span><span class="chip">1인 30장</span><span class="chip">먼저 2판 승리</span></div>
+    <div class="fan" aria-hidden="true">
+      <img src="cards/knight1.webp" alt=""><img src="cards/warrior2.webp" alt=""><img src="cards/hero.webp" alt=""><img src="cards/wizard2.webp" alt=""><img src="cards/back-monster.webp" alt="">
+    </div>
+  </div>
+</header>
+
+<nav aria-label="목차"><div class="scroll">
+  <a href="#intro">게임 소개</a><a href="#parts">구성물</a><a href="#cards">카드 도감</a><a href="#rules">상성·보너스</a><a href="#setup">준비·진행</a><a href="#battle">전투</a><a href="#damage">피해 계산</a><a href="#calc">피해 계산기</a>
+</div></nav>
+
+<main>
+<section class="band" id="intro"><div class="wrap grid2">
+  <div>
+    <h2>게임 소개</h2>
+    <p>기사, 전사, 마법사와 영웅 카드로 3장의 몬스터를 필드에 세우고, 가운데 카드끼리 번갈아 공격해 상대 몬스터를 모두 쓰러뜨리는 대전 카드게임입니다.</p>
+    <div class="win"><b>승리 조건</b> — 상대 몬스터를 먼저 모두 쓰러뜨리면 그 판의 승자이고, 먼저 <b>2판</b>을 이기는 사람이 게임에서 승리합니다.</div>
+  </div>
+  <div id="parts">
+    <h2>구성물</h2>
+    <p>각자 카드 30장과 6면체 주사위 1개, 노란 보석 5개를 가지고 시작합니다.</p>
+    <div class="scroll"><table class="tbl stack">
+      <thead><tr><th>구분</th><th>종류</th><th class="n">장수</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag t-kn">기사</span></td><td>가위 · 1코 2장, 2코 1장</td><td class="n">3</td></tr>
+        <tr><td><span class="tag t-wa">전사</span></td><td>바위 · 1코 2장, 2코 1장</td><td class="n">3</td></tr>
+        <tr><td><span class="tag t-wz">마법사</span></td><td>보 · 1코 2장, 2코 1장</td><td class="n">3</td></tr>
+        <tr><td><span class="tag t-he">영웅</span></td><td>모든 상성 무효 · 3코</td><td class="n">1</td></tr>
+        <tr><td><span class="tag t-it">아이템</span></td><td>장비 9장, 아이템 11장</td><td class="n">20</td></tr>
+      </tbody>
+      <tfoot><tr><td>합계</td><td></td><td class="n">30</td></tr></tfoot>
+    </table></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="cards"><div class="wrap">
+  <h2>카드 도감</h2>
+  <p>카드를 누르면 크게 볼 수 있습니다.</p>
+  <div class="filters" role="group" aria-label="카드 종류">
+    <button data-f="all" aria-pressed="true">전체 18</button>
+    <button data-f="m" aria-pressed="false">몬스터·영웅</button>
+    <button data-f="e" aria-pressed="false">장비</button>
+    <button data-f="i" aria-pressed="false">아이템</button>
+    <button data-f="b" aria-pressed="false">카드 뒷면</button>
+  </div>
+  <div class="cards" id="grid"></div>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap grid2">
+  <div>
+    <h2>상성</h2>
+    <p>가위(기사)는 보(마법사)에, 보는 바위(전사)에, 바위는 가위에 유리합니다. 상성이 유리한 쪽이 공격하면 <b>피해가 2배</b>가 됩니다. 영웅은 상성을 주지도 받지도 않습니다.</p>
+    <svg class="tri" viewBox="0 0 420 370" role="img" aria-label="기사는 마법사에, 마법사는 전사에, 전사는 기사에 유리">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d8b25a"/></marker></defs>
+      <g fill="none" stroke="#d8b25a" stroke-width="2.5" marker-end="url(#ar)">
+        <path d="M245 78 Q330 140 345 250"/><path d="M290 315 Q210 345 130 315"/><path d="M75 250 Q90 140 175 78"/>
+      </g>
+      <g font-size="13" fill="#f1d48a" text-anchor="middle" font-weight="700">
+        <text x="335" y="150">×2</text><text x="210" y="356">×2</text><text x="85" y="150">×2</text>
+      </g>
+      <g text-anchor="middle" font-weight="700">
+        <circle cx="210" cy="56" r="44" fill="#c8402f"/><text x="210" y="54" fill="#fff" font-size="19">기사</text><text x="210" y="74" fill="#ffd9d3" font-size="13">가위</text>
+        <circle cx="350" cy="296" r="44" fill="#2f7f45"/><text x="350" y="294" fill="#fff" font-size="19">마법사</text><text x="350" y="314" fill="#d2f2d9" font-size="13">보</text>
+        <circle cx="70" cy="296" r="44" fill="#2f62a8"/><text x="70" y="294" fill="#fff" font-size="19">전사</text><text x="70" y="314" fill="#d4e2f7" font-size="13">바위</text>
+      </g>
+      <text x="210" y="210" text-anchor="middle" fill="#a99fba" font-size="13">화살표 방향이 유리</text>
+    </svg>
+  </div>
+  <div>
+    <h2>인접 보너스</h2>
+    <p>가운데 카드의 양옆에 <b>같은 속성 카드나 영웅</b>이 1장이라도 있으면 가운데 카드의 공격력이 1 올라갑니다. 양옆이 모두 해당해도 +1까지만 받습니다.</p>
+    <p>영웅은 옆에 있는 모든 카드에 인접 보너스를 줄 수 있지만, 영웅 자신은 받지 않습니다.</p>
+    <h3>몬스터와 영웅</h3>
+    <p class="note">코스트는 필드에 놓을 때 쓰는 비용입니다. 체력과 공격력은 카드에 적힌 최댓값이며, 전투 중의 값은 주사위와 보석으로 표시합니다.</p>
+    <div class="scroll"><table class="tbl" id="mtab">
+      <thead><tr><th>카드</th><th>속성</th><th class="n">코스트</th><th class="n">장수</th><th class="n">체력</th><th class="n">공격력</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap grid2">
+  <div>
+    <h2>장비</h2>
+    <p>자기 차례에 원하는 내 몬스터 카드 아래에 앞면으로 설치합니다. 한 턴에 몇 장이든 설치할 수 있지만, 몬스터 1장에는 장비를 1개만 설치합니다. 효과를 다 쓴 장비는 뒷면으로 돌려 둡니다.</p>
+    <table class="tbl stack"><thead><tr><th>장비</th><th>효과</th><th class="n">장수</th></tr></thead><tbody id="etab"></tbody></table>
+  </div>
+  <div>
+    <h2>아이템</h2>
+    <p>자기 차례에 공격하기 전에 <b>1장까지</b> 쓸 수 있습니다. 쓴 카드는 버립니다. 단, 피해 감소는 효과가 날 때까지 몬스터 카드 아래에 설치해 두며, 장비 칸을 차지하지 않습니다.</p>
+    <table class="tbl stack"><thead><tr><th>아이템</th><th>효과</th><th class="n">장수</th></tr></thead><tbody id="itab"></tbody></table>
+  </div>
+</div></section>
+
+<section class="band" id="setup"><div class="wrap grid2">
+  <div>
+    <h2>게임 준비</h2>
+    <ol class="steps">
+      <li>아이템 카드를 섞은 뒤 뒤집어 놓습니다.</li>
+      <li>몬스터 카드와 영웅 카드는 처음부터 손에 들고 시작합니다.</li>
+    </ol>
+    <h2 style="margin-top:1.2em">한 판의 진행</h2>
+    <ol class="steps">
+      <li>원하는 몬스터 카드 3장을 뒷면으로 필드에 한 줄로 놓습니다. 필드에 놓은 카드의 <b>코스트 합은 5를 넘으면 안 됩니다.</b> (예: 영웅 + 1코 + 1코, 2코 + 2코 + 1코) 코스트 때문에 3장을 못 놓으면 놓을 수 있는 만큼만 놓습니다.</li>
+      <li>필드의 카드를 동시에 뒤집습니다.</li>
+      <li>가운데 몬스터 옆에 주사위를 그 몬스터의 체력 숫자로 놓고, 가운데 몬스터 위에 현재 공격력만큼 노란 보석을 올립니다.</li>
+      <li>선공을 정합니다. 첫 판은 각자 주사위를 굴려 높은 사람이 선공이고, 같으면 다시 굴립니다. 두 번째 판부터는 앞 판에서 진 사람이 선공입니다.</li>
+      <li>각자 아이템 덱에서 5장을 뽑습니다. 단, <b>선공은 4장</b>만 뽑습니다. 손에 남은 아이템은 그대로 가지고 있습니다.</li>
+      <li>전투를 시작합니다.</li>
+    </ol>
+  </div>
+  <div id="battle">
+    <h2>전투</h2>
+    <ol class="steps">
+      <li>전투는 필드 가운데에 있는 카드끼리 진행합니다.</li>
+      <li>선공부터 공격합니다.</li>
+      <li>자기 차례에는 <b>장비 설치 → 아이템 1장 사용 → 공격</b>의 순서로 진행합니다. 장비와 아이템은 쓰지 않아도 됩니다. 이후 두 사람이 번갈아 공격합니다.</li>
+      <li>피해는 아래 “피해 계산”의 방법으로 구합니다.</li>
+      <li>몬스터의 체력이 0이 되면 그 카드와 설치한 아이템을 버리고, 그 몬스터의 주인은 아이템 덱에서 1장을 뽑습니다. 아이템 덱이 떨어졌으면 뽑지 않습니다. 그리고 양옆에 있는 카드 중 원하는 것을 가운데로 옮기고, 주사위와 보석을 새 가운데 몬스터에 맞춰 다시 놓은 뒤 전투를 계속합니다.</li>
+      <li>필드의 몬스터가 먼저 모두 쓰러진 사람이 그 판에서 패배합니다.</li>
+      <li>한쪽이 패배하면 필드의 카드를 모두 버리고 새 판을 시작합니다. 버린 몬스터 카드는 이후 판에서 다시 쓸 수 없고, 손에 남은 아이템은 다음 판으로 가져갑니다.</li>
+      <li>먼저 2판을 이긴 사람이 게임에서 승리합니다.</li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="band alt" id="damage"><div class="wrap grid2">
+  <div>
+    <h2>피해 계산</h2>
+    <ol class="steps">
+      <li>공격하는 카드의 공격력이 기본 피해입니다. 인접 보너스가 있으면 +1, 공격력 증가를 쓰면 +1을 더합니다.</li>
+      <li>상성이 유리하면 피해를 2배로 합니다.</li>
+      <li>공격받는 몬스터에 피해 감소가 설치되어 있으면 2를 뺍니다. (최소 0)</li>
+    </ol>
+    <div class="box" style="margin-top:10px">
+      <h3 style="margin-top:0">체력 표시 (주사위)</h3>
+      <p class="note" style="margin:0">가운데 몬스터의 남은 체력을 주사위 눈으로 표시합니다. 피해를 받으면 그만큼 눈을 낮추고, 체력을 회복하면 높입니다(최대 체력까지). 불굴로 살아남으면 1로 맞춥니다. 피해를 받는 것은 가운데 몬스터뿐이라 주사위는 1개면 됩니다.</p>
+    </div>
+    <div class="box" style="margin-top:14px">
+      <h3 style="margin-top:0">공격력 표시 (노란 보석)</h3>
+      <ul class="note">
+        <li>가운데 몬스터 위에 현재 공격력만큼 보석을 올립니다. 인접 보너스(+1)를 포함한 값입니다.</li>
+        <li>가운데 몬스터가 바뀌거나 양옆 카드가 쓰러지거나 속성 변환을 설치해 인접 보너스가 달라지면 보석 수를 다시 맞춥니다.</li>
+        <li>공격력 증가를 쓰면 보석 1개를 더 올리고, 그 공격이 끝나면 내립니다.</li>
+        <li>상성 유리 ×2는 상대에 따라 달라지므로 보석에 넣지 않고, 공격할 때 보석 수를 2배로 계산합니다.</li>
+      </ul>
+    </div>
+  </div>
+  <div>
+    <h3 style="margin-top:0">계산 예</h3>
+    <table class="tbl stack">
+      <thead><tr><th>상황</th><th>계산</th><th class="n">피해</th></tr></thead>
+      <tbody>
+        <tr><td>기사(1)가 마법사(상성 유리)를 공격</td><td>1 × 2</td><td class="n">2</td></tr>
+        <tr><td>기사(1)가 전사(상성 불리)를 공격</td><td>1</td><td class="n">1</td></tr>
+        <tr><td>마법사 2코(3)가 전사(상성 유리)를 공격</td><td>3 × 2</td><td class="n">6</td></tr>
+        <tr><td>기사(1)가 공격력 증가를 쓰고 마법사(상성 유리)를 공격</td><td>(1 + 1) × 2</td><td class="n">4</td></tr>
+        <tr><td>마법사 1코(2)가 피해 감소를 설치한 전사(상성 유리)를 공격</td><td>2 × 2 − 2</td><td class="n">2</td></tr>
+        <tr><td>기사(1)가 옆에 기사를 두고 마법사(상성 유리)를 공격</td><td>(1 + 1) × 2</td><td class="n">4</td></tr>
+        <tr><td>전사(1)가 옆에 영웅을 두고 기사(상성 유리)를 공격</td><td>(1 + 1) × 2</td><td class="n">4</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div></section>
+
+<section class="band" id="calc"><div class="wrap">
+  <h2>피해 계산기</h2>
+  <p>공격하는 카드와 공격받는 카드를 고르면 규칙대로 피해를 계산합니다. 게임 중 헷갈릴 때 확인용으로 쓰세요.</p>
+  <div class="calc">
+    <div>
+      <label>공격하는 카드<select id="atk"></select></label>
+      <label>공격받는 카드<select id="def"></select></label>
+      <div class="opts">
+        <label id="l-adj"><input type="checkbox" id="adj"> 양옆에 같은 속성 또는 영웅 (인접 보너스 +1)</label>
+        <label><input type="checkbox" id="boost"> 아이템 ‘공격력 증가’ 사용 (+1)</label>
+        <label><input type="checkbox" id="red"> 상대에게 ‘피해 감소’ 설치됨 (−2)</label>
+        <label><input type="checkbox" id="first"> 상대에게 ‘첫 피해 무효’ 장비 (아직 안 씀)</label>
+        <label><input type="checkbox" id="und"> 상대에게 ‘불굴’ 장비 (아직 안 씀)</label>
+      </div>
+    </div>
+    <div class="res" aria-live="polite">
+      <div class="big" id="out">2</div>
+      <div class="f" id="form"></div>
+      <div class="hp" id="hp"></div>
+      <p class="why" id="why"></p>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer>다크 판타지 카드게임 규칙서 v7 · 2인 대전 · 1인 30장 · <a href="#top">맨 위로</a></footer>
+
+<dialog id="dlg"><button id="dx" aria-label="닫기">×</button><img id="dimg" alt=""><p id="dcap"></p></dialog>
+
+<script>
+{
+const M=[
+ {id:'knight1',n:'기사',c:1,el:'kn',a:'가위',q:2,hp:3,at:1},
+ {id:'knight2',n:'기사',c:2,el:'kn',a:'가위',q:1,hp:4,at:1},
+ {id:'warrior1',n:'전사',c:1,el:'wa',a:'바위',q:2,hp:3,at:1},
+ {id:'warrior2',n:'전사',c:2,el:'wa',a:'바위',q:1,hp:4,at:1},
+ {id:'wizard1',n:'마법사',c:1,el:'wz',a:'보',q:2,hp:2,at:2},
+ {id:'wizard2',n:'마법사',c:2,el:'wz',a:'보',q:1,hp:2,at:3},
+ {id:'hero',n:'영웅',c:3,el:'he',a:'상성 무효',q:1,hp:4,at:1}];
+const E=[
+ {id:'eq-firstguard',n:'첫 피해 무효',q:3,d:'이 몬스터가 처음 받는 피해를 0으로 만듭니다.'},
+ {id:'eq-undying',n:'불굴',q:3,d:'이 몬스터의 체력이 0이 되면 한 번만 체력 1로 살아남습니다.'},
+ {id:'eq-scissors',n:'속성 변환 · 가위',q:1,d:'대기 중인 양옆 몬스터에만 설치합니다. 그 몬스터의 속성을 가위로 바꿔 인접 보너스를 맞춥니다. 영웅에게는 설치할 수 없습니다.'},
+ {id:'eq-rock',n:'속성 변환 · 바위',q:1,d:'위와 같으며, 속성을 바위로 바꿉니다.'},
+ {id:'eq-paper',n:'속성 변환 · 보',q:1,d:'위와 같으며, 속성을 보로 바꿉니다.'}];
+const I=[
+ {id:'it-reduce',n:'피해 감소',q:3,d:'내 가운데 카드 아래에 설치합니다. 이 몬스터가 다음에 받는 피해가 2 줄어들고(최소 0), 효과가 나면 이 카드를 버립니다.'},
+ {id:'it-attack',n:'공격력 증가',q:3,d:'이번 공격의 공격력이 1 올라갑니다.'},
+ {id:'it-heal',n:'체력 회복',q:3,d:'내 가운데 카드의 체력을 2 회복합니다. 최대 체력을 넘을 수 없습니다.'},
+ {id:'it-foresee',n:'예측',q:2,d:'아이템 덱 위 2장을 보고 1장을 손으로 가져옵니다. 나머지 1장은 버립니다. 덱이 1장뿐이면 그 1장을 가져옵니다.'}];
+const B=[{id:'back-monster',n:'몬스터 뒷면'},{id:'back-item',n:'아이템 뒷면'}];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const label=m=>`${m.n} ${m.c}코`;
+const all=[
+ ...M.map(m=>({...m,k:'m',name:label(m),meta:`${m.q}장`,cap:`${label(m)} · ${m.a} · 체력 ${m.hp} · 공격력 ${m.at}`})),
+ ...E.map(e=>({...e,k:'e',name:e.n,meta:`${e.q}장`,cap:`장비 · ${e.n} — ${e.d}`})),
+ ...I.map(e=>({...e,k:'i',name:e.n,meta:`${e.q}장`,cap:`아이템 · ${e.n} — ${e.d}`})),
+ ...B.map(b=>({...b,k:'b',name:b.n,meta:'',cap:b.n}))];
+const grid=document.getElementById('grid');
+grid.innerHTML=all.map((c,i)=>`<button class="card" data-k="${c.k}" data-i="${i}" aria-label="${esc(c.name)} 크게 보기"><img src="cards/${c.id}.webp" alt="${esc(c.name)}" loading="lazy" width="650" height="1039"><span><b>${esc(c.name)}</b>${esc(c.meta)}</span></button>`).join('');
+const fb=[...document.querySelectorAll('.filters button')];
+fb.forEach(b=>b.addEventListener('click',()=>{
+  fb.forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const f=b.dataset.f;
+  grid.querySelectorAll('.card').forEach(c=>c.hidden=!(f==='all'||c.dataset.k===f));
+}));
+const dlg=document.getElementById('dlg');
+grid.addEventListener('click',e=>{
+  const c=e.target.closest('.card');if(!c)return;
+  const d=all[c.dataset.i];
+  document.getElementById('dimg').src=`cards/${d.id}.webp`;
+  document.getElementById('dimg').alt=d.name;
+  document.getElementById('dcap').textContent=d.cap;
+  dlg.showModal();
+});
+document.getElementById('dx').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+
+document.querySelector('#mtab tbody').innerHTML=M.map(m=>`<tr><td>${m.n}</td><td><span class="tag t-${m.el}">${m.a}</span></td><td class="n">${m.c}</td><td class="n">${m.q}</td><td class="n">${m.hp}</td><td class="n">${m.at}</td></tr>`).join('');
+const row=e=>`<tr><td><b>${e.n}</b></td><td>${e.d}</td><td class="n">${e.q}</td></tr>`;
+document.getElementById('etab').innerHTML=E.map(row).join('');
+document.getElementById('itab').innerHTML=I.map(row).join('');
+
+const beats={kn:'wz',wz:'wa',wa:'kn'};
+const $=id=>document.getElementById(id);
+const opt=M.map((m,i)=>`<option value="${i}">${label(m)} (${m.a}, 체력 ${m.hp}, 공격력 ${m.at})</option>`).join('');
+$('atk').innerHTML=opt;$('def').innerHTML=opt;
+$('atk').value='0';$('def').value='4';
+function calc(){
+  const a=M[$('atk').value],d=M[$('def').value];
+  const heroAtk=a.el==='he';
+  $('adj').disabled=heroAtk;$('l-adj').classList.toggle('off',heroAtk);
+  const adj=!heroAtk&&$('adj').checked,boost=$('boost').checked,red=$('red').checked,first=$('first').checked,und=$('und').checked;
+  const base=a.at+(adj?1:0)+(boost?1:0);
+  const adv=beats[a.el]===d.el;
+  let dmg=base*(adv?2:1),why=[];
+  let f=(adj||boost)?`(${[a.at,adj?1:0,boost?1:0].filter((v,i)=>i===0||v).join(' + ')})`:`${a.at}`;
+  if(adv)f+=' × 2';
+  if(red){dmg=Math.max(0,dmg-2);f+=' − 2';why.push('피해 감소 카드는 버립니다.')}
+  if(heroAtk)why.unshift('영웅은 상성을 주지 않고 인접 보너스도 받지 않습니다.');
+  else if(d.el==='he')why.unshift('영웅은 상성을 받지 않습니다.');
+  else if(adv)why.unshift(`${a.a}는 ${d.a}에 유리 — 피해 2배.`);
+  else if(beats[d.el]===a.el)why.unshift(`${a.a}는 ${d.a}에 불리 — 배수 없음.`);
+  if(first&&dmg>0){why.push(`첫 피해 무효로 ${dmg} → 0. 장비는 뒷면으로 돌립니다.`);dmg=0;f+=' → 0'}
+  let left=d.hp-dmg,saved=false;
+  if(left<=0&&und){left=1;saved=true;why.push('불굴 발동: 체력 1로 살아남습니다.')}
+  left=Math.max(0,left);
+  $('out').textContent=dmg;
+  $('form').textContent=`${f} = ${dmg}`;
+  $('hp').innerHTML=Array.from({length:d.hp},(_,i)=>`<i class="${i<left?(saved?'saved':''):'lost'}"></i>`).join('');
+  $('hp').setAttribute('aria-label',`남은 체력 ${left} / ${d.hp}`);
+  why.push(left===0?`${label(d)} 쓰러짐 — 주인은 아이템 1장을 뽑고 양옆 카드 중 하나를 가운데로 옮깁니다.`:`${label(d)} 남은 체력 ${left} / ${d.hp}`);
+  $('why').textContent=why.join(' ');
+}
+document.querySelector('.calc').addEventListener('input',calc);
+calc();
+}
+</script>
+</body>
+</html>
