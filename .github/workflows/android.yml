@@ -52,13 +52,8 @@ jobs:
         run: |
           RES=app/src/main/res
           rm -rf $RES/mipmap-anydpi-v26
-          for p in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
-            set -- $p
-            mkdir -p $RES/mipmap-$1
-            convert ../www/icons/icon-512.png -resize $2x$2 $RES/mipmap-$1/ic_launcher.png
-            cp $RES/mipmap-$1/ic_launcher.png $RES/mipmap-$1/ic_launcher_round.png
-            rm -f $RES/mipmap-$1/ic_launcher_foreground.png
-          done
+          find $RES -name "ic_launcher_foreground.png" -delete
+          cp -r ../res/. $RES/
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" app/build.gradle
           sed -i "s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" app/build.gradle
           grep -n "versionCode\|versionName" app/build.gradle
