@@ -1,0 +1,42 @@
+{
+  "name": "escape-from-death",
+  "productName": "Escape from Death",
+  "version": "1.0.0",
+  "description": "탑뷰 2D PVE 덱빌딩 로그라이크 좀비 아포칼립스 게임",
+  "main": "main.js",
+  "author": "crybunny0930-cpu",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.github.crybunny0930.escapefromdeath",
+    "productName": "Escape from Death",
+    "artifactName": "EscapeFromDeath-${os}-${arch}.${ext}",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "app/**/*"],
+    "asar": true,
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "app/icons/icon-512.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Escape from Death"
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "icon": "app/icons/icon-512.png",
+      "category": "public.app-category.games",
+      "identity": null
+    }
+  }
+}

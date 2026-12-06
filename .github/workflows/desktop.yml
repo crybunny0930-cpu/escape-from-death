@@ -1,0 +1,81 @@
+name: PC 앱 빌드
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "audio/**"
+      - "fonts/**"
+      - "icons/**"
+      - "desktop/**"
+      - ".github/workflows/desktop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 게임 파일을 앱 폴더로 복사
+        shell: bash
+        run: |
+          mkdir -p desktop/app
+          cp index.html desktop/app/
+          cp -r audio fonts icons desktop/app/
+
+      - name: 설치 파일 만들기
+        working-directory: desktop
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --publish never
+
+      - name: 결과물 보관 (Actions 탭에서 받기)
+        uses: actions/upload-artifact@v4
+        with:
+          name: EscapeFromDeath-${{ matrix.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Releases 「PC 앱 (최신)」 갱신
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-latest
+          name: PC 앱 (최신)
+          make_latest: true
+          body: |
+            Escape from Death PC 앱 — main 브랜치의 최신 게임으로 자동 생성된 설치 파일입니다.
+            - 윈도우: EscapeFromDeath-win-x64.exe (실행 시 "Windows의 PC 보호" 창이 뜨면 「추가 정보 → 실행」)
+            - 맥: EscapeFromDeath-mac-universal.dmg (처음 열 때 우클릭 → 열기)
+            조작: F11 전체 화면 · F5 새로고침
+          files: out/*
