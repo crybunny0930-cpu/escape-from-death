@@ -39,6 +39,10 @@ jobs:
           mkdir -p mobile/www
           cp index.html manifest.json mobile/www/
           cp -r audio fonts icons mobile/www/
+          # 설치 파일에 빌드 시각을 찍어 둔다 (앱이 받아 둔 최신 게임보다 설치 파일이 새것이면 설치 파일을 쓰도록)
+          BUILD=$(git log -1 --format=%ct)000
+          sed -i "s/Number(\"__DD_BUILD__\")||0;/Number(\"$BUILD\")||0;/" mobile/www/index.html
+          grep -c "Number(\"$BUILD\")||0;" mobile/www/index.html
 
       - name: 안드로이드 프로젝트 만들기
         working-directory: mobile
