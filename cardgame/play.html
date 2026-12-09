@@ -614,23 +614,55 @@ async function playMatch(){
   playMatch();
 }
 
+/* ---------- 선택 이펙트 ---------- */
+const ctr=el=>{const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height,r}};
+async function pickFx(el,col='#f1d48a',dur=340){
+  if(RM||!el)return;
+  const c=ctr(el);
+  ring(c.x,c.y,col,c.w*1.9,480,4);particles(c.x,c.y,col,12,c.w*.9,6,520);
+  const sh=spawn('',c.x,c.y,'',`width:${c.w}px;height:${c.h}px;border-radius:9px;background:linear-gradient(105deg,transparent 30%,#fff8 50%,transparent 70%);background-size:250% 100%;mix-blend-mode:screen`);
+  play(sh,[{backgroundPosition:'120% 0',opacity:1},{backgroundPosition:'-20% 0',opacity:.6}],dur);
+  await el.animate([{transform:'translateY(0) scale(1)',filter:'brightness(1)'},{transform:'translateY(-18px) scale(1.14)',filter:'brightness(1.45) drop-shadow(0 0 16px '+col+')',offset:.45},{transform:'translateY(-10px) scale(1)',filter:'brightness(1)'}],{duration:dur,easing:'cubic-bezier(.3,1.4,.5,1)'}).finished.catch(()=>{});
+}
+async function unpickFx(el){if(RM||!el)return;await el.animate([{transform:'translateY(-10px)'},{transform:'translateY(4px) scale(.94)',filter:'brightness(.7)',offset:.6},{transform:'none'}],{duration:180}).finished.catch(()=>{})}
+async function flyFx(fromEl,toEl){
+  if(RM||!fromEl||!toEl)return;
+  const img=fromEl.querySelector('img'),a=ctr(fromEl).r,b=ctr(toEl).r;
+  const f=document.createElement('img');f.src=img.src;f.style.cssText=`position:absolute;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;border-radius:9px;box-shadow:0 0 24px #f1d48a,0 12px 30px #000c;transform-origin:0 0`;
+  $('fx').appendChild(f);fromEl.style.visibility='hidden';
+  const dx=b.left-a.left,dy=b.top-a.top,sc=b.width/a.width;
+  await f.animate([{transform:'translate(0,0) scale(1) rotate(0)'},{transform:`translate(${dx*.5}px,${dy*.5-60}px) scale(${(1+sc)/2*1.1}) rotate(-6deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(${sc}) rotate(0)`}],{duration:420,easing:'cubic-bezier(.4,0,.3,1)'}).finished.catch(()=>{});
+  f.remove();
+  const c=ctr(toEl);ring(c.x,c.y,'#f1d48a',c.w*1.8,500,5);particles(c.x,c.y,'#f1d48a',14,c.w,7,550,'sq');
+}
+async function choiceFx(btn){
+  if(RM)return;
+  const box=btn.closest('.picks');box.querySelectorAll('button').forEach(o=>{if(o!==btn)o.animate([{opacity:1},{opacity:.25,transform:'scale(.92)'}],{duration:300,fill:'forwards'})});
+  await pickFx(btn,'#f1d48a',420);await sleep(120);
+}
+async function slotFx(el){if(RM||!el)return;const c=ctr(el);ring(c.x,c.y,'#f1d48a',c.w*1.7,420,4);await el.animate([{transform:'none'},{transform:'scale(1.08)',filter:'brightness(1.5)',offset:.5},{transform:'none'}],{duration:260}).finished.catch(()=>{})}
+
 /* ---------- 입력 ---------- */
+let lock=false;
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  const b=e.target.closest('[data-act]');if(!b||b.disabled||lock)return;
   const a=b.dataset.act;
-  if(a==='m'){if(G.modalRes){const v=b.dataset.v;G.modalRes(/^\d+$/.test(v)?+v:v)}return}
+  lock=true;
+  try{
+  if(a==='m'){if(G.modalRes){if(b.closest('.picks'))await choiceFx(b);const v=b.dataset.v;G.modalRes&&G.modalRes(/^\d+$/.test(v)?+v:v)}return}
   if(G.phase==='place'){
     const pl=G.pl;
-    if(a==='pslot'){const i=+b.dataset.i;if(pl.slots[i])pl.slots[i]=null;pl.sel=i;render()}
-    else if(a==='pmon'){const m=G.p[0].mons.find(x=>x.uid===b.dataset.u);pl.slots[pl.sel]=m;const nx=[1,0,2].find(i=>!pl.slots[i]);if(nx!==undefined)pl.sel=nx;render()}
+    if(a==='pslot'){const i=+b.dataset.i;if(pl.slots[i]){await unpickFx(b);pl.slots[i]=null}else await slotFx(b);pl.sel=i;render()}
+    else if(a==='pmon'){const m=G.p[0].mons.find(x=>x.uid===b.dataset.u);await pickFx(b,'#f1d48a',260);await flyFx(b,document.querySelector(`#f0 [data-slot="${pl.sel}"]`));pl.slots[pl.sel]=m;const nx=[1,0,2].find(i=>!pl.slots[i]);if(nx!==undefined)pl.sel=nx;render()}
     else if(a==='pdone'){G.phase='busy';G.placeRes()}
     return;
   }
   if(!(G.phase==='main'&&G.turn===0))return;
-  if(a==='card'){const h=+b.dataset.h;G.selCard=G.selCard===h?null:h;render()}
-  else if(a==='target'){const i=+b.dataset.i,h=G.selCard;G.selCard=null;install(0,h,i)}
-  else if(a==='use'){const h=G.selCard;G.selCard=null;G.phase='busy';await useItem(0,h);G.phase='main';render()}
+  if(a==='card'){const h=+b.dataset.h;if(G.selCard===h){await unpickFx(b);G.selCard=null}else{const k=G.p[0].hand[h];await pickFx(b,ID[k].t==='eq'?'#cfd8e6':'#c9a4ff');G.selCard=h}render()}
+  else if(a==='target'){const i=+b.dataset.i,h=G.selCard;await slotFx(b);G.selCard=null;install(0,h,i)}
+  else if(a==='use'){const h=G.selCard;const ce=document.querySelector('.hc.on');await pickFx(ce,'#f1d48a',300);G.selCard=null;G.phase='busy';lock=false;await useItem(0,h);G.phase='main';render()}
   else if(a==='attack'){G.selCard=null;G.attackRes()}
+  }finally{lock=false}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&G&&G.selCard!=null&&$('modal').hidden){G.selCard=null;render()}});
 $('newg').addEventListener('click',()=>location.reload());
