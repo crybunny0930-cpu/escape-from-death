@@ -152,6 +152,8 @@ button:focus-visible,.slot:focus-visible,.hc:focus-visible{outline:2px solid var
 .dk{font:700 12px "Noto Sans KR",sans-serif;color:var(--dim)}
 .dn3{display:flex;align-items:center;gap:8px;font:900 20px/1.2 "Noto Sans KR",sans-serif}.dn3 s{color:#8c829c;font-weight:500;font-size:15px}.dn3 span{color:var(--dim)}.good .dn3 b{color:#7dffa0}.bad .dn3 b{color:#ff8a7d}
 .dres{font:800 14px "Noto Sans KR",sans-serif}.good .dres{color:#7dffa0}.bad .dres{color:#ff8a7d}
+.noatk{color:#ff8a7d}
+.pvbox.noat{border-color:#8c829c;box-shadow:none}.pvbox.noat .pvn,.pvbox.noat .pva{color:#8c829c}.pvbox.noat .pvr{color:var(--dim)}
 /* 이펙트 레이어 */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
 .fxe{position:absolute;transform:translate(-50%,-50%);will-change:transform,opacity}
@@ -262,7 +264,7 @@ function wouldKill(s,dm){const D=G.p[1-s].field[1];return dm>=D.hp&&!(D.eq&&D.eq
 /* ---------- 렌더링 ---------- */
 function predInfo(){
   if(!(G.phase==='main'||G.phase==='aim')||!G.p[0].field[1]||!G.p[1].field[1])return null;
-  const s=G.turn,d=damage(s,G.boost),D=G.p[1-s].field[1];
+  const s=G.noAtk?1-G.turn:G.turn,d=damage(s,G.noAtk?0:G.boost),D=G.p[1-s].field[1];
   const kill=wouldKill(s,d.dmg),und=d.dmg>=D.hp&&!kill;
   return {s,d,kill,und,after:kill?0:und?1:D.hp-d.dmg,hp:D.hp};
 }
@@ -333,6 +335,7 @@ function itemCheck(k){
   if(k==='reduce'&&C.red)return '가운데 카드에 이미 피해 감소가 설치되어 있습니다.';
   if(k==='heal'&&C.hp>=MD[C.k].hp)return '가운데 카드의 체력이 이미 가득 찼습니다.';
   if(k==='foresee'&&!p.deck.length)return '아이템 덱이 비어 있습니다.';
+  if(k==='attack'&&G.noAtk)return '선공 첫 차례에는 공격할 수 없어서 쓸 수 없습니다.';
   return '';
 }
 function render(){
@@ -358,11 +361,11 @@ function render(){
   if(G.phase==='place'){const need=G.pl.need;mid=`<div class="t">몬스터 배치</div><div class="s">카드 ${need}장을 고르세요 · 코스트 합 5 이하${need<3?' · 가운데 칸은 반드시 채웁니다':''}</div>`}
   else if(G.phase==='main'){
     const who=G.turn===0?'나의 차례':'상대의 차례';
-    mid=`<div class="t">${who}</div><div class="s">${G.turn===0?'장비 설치 → 아이템 1장 → 공격':'상대가 생각하는 중…'}</div>`;
+    mid=`<div class="t">${who}</div><div class="s">${G.noAtk?'<b class="noatk">선공 첫 차례 — 공격할 수 없습니다</b><br>장비 설치와 아이템 사용만 할 수 있어요':G.turn===0?'장비 설치 → 아이템 1장 → 공격':'상대가 생각하는 중…'}</div>`;
   }else if(G.phase==='aim'){mid=`<div class="t" style="color:#ff8a7d">상대가 공격합니다!</div><div class="s">아래 예상 피해를 확인하세요</div>`}
   else mid=`<div class="t">${G.msg||''}</div>`;
   if((G.phase==='main'||G.phase==='aim')&&G.p[0].field[1]&&G.p[1].field[1])
-    mid=`<div class="mrow"><div class="mtxt">${mid}</div><div class="pvs">${pvRow(G.turn,true)}${pvRow(1-G.turn,false)}</div></div>`;
+    mid=`<div class="mrow"><div class="mtxt">${mid}</div><div class="pvs">${G.noAtk?`<div class="pvbox noat"><span class="pva">✕</span><div><div class="pvl">${G.turn===0?'내':'상대'} 공격</div><div class="pvn">—</div></div><div class="pvd"><div class="pvf">선공 첫 차례</div><div class="pvr">이번 차례는 공격 불가</div></div></div>`:pvRow(G.turn,true)}${pvRow(1-G.turn,false)}</div></div>`;
   $('mid').innerHTML=mid;
   // 트레이
   const p=G.p[0];let t='';
@@ -390,7 +393,7 @@ function render(){
           btn=`<button class="btn" data-act="use" ${err?'disabled':''}>사용하기</button>`;
         }
       }
-      t+=`<div class="act">${info}${btn}<button class="btn pri" data-act="attack">공격!</button></div>`;
+      t+=`<div class="act">${info}${btn}<button class="btn pri" data-act="attack">${G.noAtk?'차례 넘기기':'공격!'}</button></div>`;
     }
   }
   $('tray').innerHTML=t;
@@ -641,7 +644,8 @@ async function aiTurn(s){
   const me=p.field[1],max=MD[me.k].hp,has=k=>p.hand.indexOf(k);
   const cur=damage(s,0),wb=damage(s,1),inc=damage(1-s,0).dmg;
   let use=-1;
-  if(has('attack')>=0&&!wouldKill(s,cur.dmg)&&wouldKill(s,wb.dmg))use=has('attack');
+  if(G.noAtk){if(has('reduce')>=0&&!me.red&&inc>=2)use=has('reduce');else if(has('foresee')>=0&&p.deck.length>=2)use=has('foresee')}
+  else if(has('attack')>=0&&!wouldKill(s,cur.dmg)&&wouldKill(s,wb.dmg))use=has('attack');
   else if(has('heal')>=0&&me.hp<max&&inc>=me.hp&&Math.min(max,me.hp+2)>inc)use=has('heal');
   else if(has('reduce')>=0&&!me.red&&inc>=me.hp&&inc-2<me.hp)use=has('reduce');
   else if(has('reduce')>=0&&!me.red&&inc>=3)use=has('reduce');
@@ -685,16 +689,22 @@ async function playRound(){
   const first=G.round===1?await rollFirst():G.lastLoser;
   G.p.forEach((p,i)=>draw(p,i===first?4:5));
   log(`${first?'상대':'나'}의 선공 — ${first?'상대':'내'}가 4장, ${first?'내':'상대'}가 5장을 뽑음`,'sys');
-  G.turn=first;
+  G.turn=first;let tn=0;
   while(true){
+    G.noAtk=tn++===0;
     G.usedItem=false;G.boost=0;G.selCard=null;G.delta={};G.phase='main';render();
-    if(G.p[G.turn].ai){await aiTurn(G.turn);G.phase='aim';render();await sleep(1300)}
+    if(G.p[G.turn].ai){await aiTurn(G.turn);if(!G.noAtk){G.phase='aim';render();await sleep(1300)}}
     else await new Promise(r=>G.attackRes=r);
-    G.phase='busy';G.msg=G.turn?'상대의 공격':'나의 공격';render();
-    await doAttack(G.turn);
-    const loser=[0,1].find(i=>G.p[i].field.every(x=>!x));
-    if(loser!==undefined)return 1-loser;
-    G.turn=1-G.turn;
+    if(G.noAtk){
+      log(`${G.turn?'상대':'나'}: 선공 첫 차례 — 공격 없이 차례를 넘김`,'sys');
+      G.phase='busy';G.msg=G.turn?'상대가 차례를 넘깁니다':'차례를 넘깁니다';render();await sleep(800);
+    }else{
+      G.phase='busy';G.msg=G.turn?'상대의 공격':'나의 공격';render();
+      await doAttack(G.turn);
+      const loser=[0,1].find(i=>G.p[i].field.every(x=>!x));
+      if(loser!==undefined)return 1-loser;
+    }
+    G.noAtk=false;G.turn=1-G.turn;
   }
 }
 async function playMatch(){
