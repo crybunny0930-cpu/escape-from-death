@@ -111,6 +111,27 @@ button:focus-visible,.slot:focus-visible,.hc:focus-visible{outline:2px solid var
 .dice .die{position:static;width:64px;height:64px;padding:9px;border-radius:12px}
 .dice .die i{width:11px;height:11px}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+/* 예상 피해 */
+.mrow{display:flex;align-items:center;justify-content:center;gap:10px 28px;flex-wrap:wrap}
+.mtxt{display:flex;flex-direction:column;align-items:center}
+.pvbox{display:flex;align-items:center;gap:12px;padding:8px 16px 8px 12px;border-radius:12px;border:2px solid var(--gold);background:#0b0810e6;box-shadow:0 0 22px #d8b25a44;text-align:left}
+.pvbox.foe{border-color:#ff5a48;box-shadow:0 0 26px #ff5a4866;animation:pvp 1.2s ease-in-out infinite}
+.pvbox.kill{box-shadow:0 0 34px #ff3b2a99}
+@keyframes pvp{50%{box-shadow:0 0 6px #ff5a4833}}
+.pva{font-size:22px;color:var(--gold)}.foe .pva{color:#ff5a48}
+.pvl{font-size:12px;color:var(--dim);font-weight:700;white-space:nowrap}
+.pvn{font:900 52px/1 "Gowun Batang",serif;color:var(--gold2);-webkit-text-stroke:4px #0b0810;paint-order:stroke fill;text-align:center}
+.foe .pvn{color:#ff8a7d}.kill .pvn{color:#ff5a48}
+.pvf{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pvc{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.pvc i{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid #f1d48a88;color:var(--gold2)}
+.pvr{font-size:13px;font-weight:700;color:#ffb3a8}.kill .pvr{color:#ff5a48}
+.pred{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);z-index:4;display:flex;flex-direction:column;align-items:center;background:#b3261eee;color:#fff;border:2px solid #ffd0c9;border-radius:10px;padding:2px 10px 4px;font:900 28px/1.05 "Gowun Batang",serif;box-shadow:0 0 18px #ff3b2a99;animation:prd 1s ease-in-out infinite;white-space:nowrap;pointer-events:none}
+.pred small{font:800 11px/1.2 "Noto Sans KR",sans-serif}
+.pred.kill{background:#5c0a04ee;border-color:#ff5a48;animation-duration:.6s}
+.pred.z{background:#2a2433ee;border-color:#8c829c;font-size:15px;padding:4px 10px;box-shadow:none}
+@keyframes prd{50%{transform:translate(-50%,-50%) scale(1.08)}}
+@media(max-width:600px){.pvn{font-size:40px}.pvbox{padding:6px 10px}.pred{font-size:22px}}
 /* 이펙트 레이어 */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
 .fxe{position:absolute;transform:translate(-50%,-50%);will-change:transform,opacity}
@@ -219,6 +240,18 @@ function damage(s,boost){
 function wouldKill(s,dm){const D=G.p[1-s].field[1];return dm>=D.hp&&!(D.eq&&D.eq.k==='undying'&&!D.eq.used)}
 
 /* ---------- 렌더링 ---------- */
+function predInfo(){
+  if(!(G.phase==='main'||G.phase==='aim')||!G.p[0].field[1]||!G.p[1].field[1])return null;
+  const s=G.turn,d=damage(s,G.boost),D=G.p[1-s].field[1];
+  const kill=wouldKill(s,d.dmg),und=d.dmg>=D.hp&&!kill;
+  return {s,d,kill,und,after:kill?0:und?1:D.hp-d.dmg,hp:D.hp};
+}
+function predFor(si){
+  const P=predInfo();if(!P||P.s===si)return null;
+  if(P.d.dmg===0)return {cls:'z',txt:P.d.guard?'무효 예상':'피해 0 예상'};
+  if(P.kill)return {cls:'kill',txt:`−${P.d.dmg}<small>격파 예상</small>`};
+  return {cls:'',txt:`−${P.d.dmg}<small>${P.und?'불굴로 체력 1':`체력 ${P.hp} → ${P.after}`}</small>`};
+}
 function slotHTML(m,si,i,o={}){
   const c=i===1;let cls='slot'+(c?' c':'')+(m?' full':'')+(o.tgt?' tgt':'')+(o.sel?' sel':'')+(o.pick?' pick':'')+(o.dim?' dim':'');
   const tag=o.click?'button':'div';
@@ -230,6 +263,7 @@ function slotHTML(m,si,i,o={}){
     if(c){
       const p=G.p[si];const n=d.at+adj(p)+((G.turn===si&&G.boost)?1:0);
       x+=`<span class="gems" aria-label="공격력 ${n}">${Array.from({length:n},(_,k)=>`<i class="${k>=d.at+adj(p)?'b':''}"></i>`).join('')}</span>`+dieHTML(m.hp,m.hp<=1);
+      const pr=predFor(si);if(pr)x+=`<span class="pred ${pr.cls}">${pr.txt}</span>`;
     }else x+=`<span class="hpc">체력 ${m.hp}/${d.hp}</span>`;
     let t='';
     if(m.eq){const e=ID[m.eq.k];t+=`<span class="tag${m.eq.used?' used':''}${e.conv?' cv-'+e.conv:''}">${e.conv?'→ '+EL[e.conv]:e.n}</span>`}
@@ -270,10 +304,19 @@ function render(){
   if(G.phase==='place'){const need=G.pl.need;mid=`<div class="t">몬스터 배치</div><div class="s">카드 ${need}장을 고르세요 · 코스트 합 5 이하${need<3?' · 가운데 칸은 반드시 채웁니다':''}</div>`}
   else if(G.phase==='main'){
     const who=G.turn===0?'나의 차례':'상대의 차례';
-    let pv='';
-    if(G.p[0].field[1]&&G.p[1].field[1]){const d=damage(G.turn,G.boost);pv=`<div class="pv">${G.turn===0?'예상 피해':'상대 예상 피해'}: ${d.f}${d.guard?' → 첫 피해 무효로 0':''}</div>`}
-    mid=`<div class="t">${who}</div><div class="s">${G.turn===0?'장비 설치 → 아이템 1장 → 공격':'상대가 생각하는 중…'}</div>${pv}`;
-  }else mid=`<div class="t">${G.msg||''}</div>`;
+    mid=`<div class="t">${who}</div><div class="s">${G.turn===0?'장비 설치 → 아이템 1장 → 공격':'상대가 생각하는 중…'}</div>`;
+  }else if(G.phase==='aim'){mid=`<div class="t" style="color:#ff8a7d">상대가 공격합니다!</div><div class="s">아래 예상 피해를 확인하세요</div>`}
+  else mid=`<div class="t">${G.msg||''}</div>`;
+  const P=predInfo();
+  if(P){
+    const me=P.s===0,d=P.d,ch=[];
+    if(d.adv)ch.push('상성 ×2');if(d.ad)ch.push('인접 +1');if(d.boost)ch.push('공격력 증가 +1');if(d.red)ch.push('피해 감소 −2');if(d.guard)ch.push('첫 피해 무효');if(P.und)ch.push('불굴');
+    const res=d.dmg===0?(d.guard?'첫 피해 무효로 막힘':'피해 없음'):P.kill?'격파 예상!':P.und?'불굴로 체력 1 남음':`상대 체력 ${P.hp} → ${P.after}`;
+    mid=`<div class="mrow"><div class="mtxt">${mid}</div><div class="pvbox ${me?'me':'foe'}${P.kill?' kill':''}" aria-label="예상 피해 ${d.dmg}">
+      <span class="pva">${me?'▲':'▼'}</span>
+      <div><div class="pvl">${me?'내 예상 피해':'상대 예상 피해'}</div><div class="pvn">${d.dmg}</div></div>
+      <div class="pvd"><div class="pvf">${d.f}</div>${ch.length?`<div class="pvc">${ch.map(c=>`<i>${c}</i>`).join('')}</div>`:''}<div class="pvr">${me?res:res.replace('상대 체력','내 체력')}</div></div></div></div>`;
+  }
   if(G.last&&G.phase!=='place')mid+=`<div class="last">직전 공격 · ${G.last.t} <b class="${G.last.d?'':'z'}">${G.last.d} 피해</b></div>`;
   $('mid').innerHTML=mid;
   // 트레이
@@ -597,7 +640,7 @@ async function playRound(){
   G.turn=first;
   while(true){
     G.usedItem=false;G.boost=0;G.selCard=null;G.phase='main';render();
-    if(G.p[G.turn].ai)await aiTurn(G.turn);
+    if(G.p[G.turn].ai){await aiTurn(G.turn);G.phase='aim';render();await sleep(1300)}
     else await new Promise(r=>G.attackRes=r);
     G.phase='busy';G.msg=G.turn?'상대의 공격':'나의 공격';render();
     await doAttack(G.turn);
