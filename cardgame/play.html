@@ -132,6 +132,26 @@ button:focus-visible,.slot:focus-visible,.hc:focus-visible{outline:2px solid var
 .pred.z{background:#2a2433ee;border-color:#8c829c;font-size:15px;padding:4px 10px;box-shadow:none}
 @keyframes prd{50%{transform:translate(-50%,-50%) scale(1.08)}}
 @media(max-width:600px){.pvn{font-size:40px}.pvbox{padding:6px 10px}.pred{font-size:22px}}
+.pvs{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.pvbox.sub{padding:4px 12px 4px 10px;border-width:1px;border-style:dashed;box-shadow:none;animation:none;opacity:.9}
+.pvbox.sub .pvn{font-size:30px;-webkit-text-stroke-width:3px}.pvbox.sub .pva{font-size:15px}.pvbox.sub .pvf{font-size:13px}.pvbox.sub .pvc{display:none}
+.pvn s{font-size:.55em;color:#8c829c;-webkit-text-stroke:0;margin-right:6px;vertical-align:middle}
+.pvr s{color:#8c829c;font-weight:500}
+.pvx{font-size:12px;font-weight:800;margin-top:2px}
+.pvbox.chg{animation:chg .5s ease 3}
+.pvbox.chg.good{border-color:#3bdc6a;border-style:solid}.pvbox.chg.good .pvx{color:#7dffa0}
+.pvbox.chg.bad{border-color:#ff5a48;border-style:solid}.pvbox.chg.bad .pvx{color:#ff8a7d}
+@keyframes chg{50%{transform:scale(1.05);filter:brightness(1.4)}}
+.dlt{display:flex;flex-direction:column;align-items:center;gap:4px;background:#0b0810f0;border:2px solid;border-radius:14px;padding:8px 16px 10px;white-space:nowrap;box-shadow:0 10px 30px #000c}
+.dlt.good{border-color:#3bdc6a;box-shadow:0 0 26px #3bdc6a66}.dlt.bad{border-color:#ff5a48;box-shadow:0 0 26px #ff5a4866}
+.dr{font:800 13px "Noto Sans KR",sans-serif;color:var(--gold2)}
+.dn2{display:flex;align-items:center;gap:10px;font:900 44px/1 "Gowun Batang",serif}
+.dn2 s{color:#8c829c;font-size:30px}.dn2 span{font-size:26px;color:var(--dim)}
+.good .dn2 b{color:#7dffa0}.bad .dn2 b{color:#ff8a7d}
+.dn2 small{font:700 12px "Noto Sans KR",sans-serif;color:var(--dim);align-self:flex-end;margin-bottom:4px}
+.dk{font:700 12px "Noto Sans KR",sans-serif;color:var(--dim)}
+.dn3{display:flex;align-items:center;gap:8px;font:900 20px/1.2 "Noto Sans KR",sans-serif}.dn3 s{color:#8c829c;font-weight:500;font-size:15px}.dn3 span{color:var(--dim)}.good .dn3 b{color:#7dffa0}.bad .dn3 b{color:#ff8a7d}
+.dres{font:800 14px "Noto Sans KR",sans-serif}.good .dres{color:#7dffa0}.bad .dres{color:#ff8a7d}
 /* 이펙트 레이어 */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
 .fxe{position:absolute;transform:translate(-50%,-50%);will-change:transform,opacity}
@@ -246,6 +266,40 @@ function predInfo(){
   const kill=wouldKill(s,d.dmg),und=d.dmg>=D.hp&&!kill;
   return {s,d,kill,und,after:kill?0:und?1:D.hp-d.dmg,hp:D.hp};
 }
+function outcome(s){
+  const d=damage(s,G.turn===s?G.boost:0),D=G.p[1-s].field[1];
+  const kill=wouldKill(s,d.dmg),und=d.dmg>=D.hp&&!kill,who=s===0?'상대':'내';
+  const res=d.dmg===0?(d.guard?'첫 피해 무효로 막힘':'피해 없음'):kill?'격파 예상!':und?'불굴로 체력 1 남음':`${who} 체력 ${D.hp} → ${D.hp-d.dmg}`;
+  return {d,kill,und,res,score:d.dmg+(kill?100:0)+(und?-50:0)-Math.max(0,D.hp-d.dmg)*.5};
+}
+function pvRow(s,main){
+  const O=outcome(s),d=O.d,me=s===0,ch=[];
+  if(d.adv)ch.push('상성 ×2');if(d.ad)ch.push('인접 +1');if(d.boost)ch.push('공격력 증가 +1');if(d.red)ch.push('피해 감소 −2');if(d.guard)ch.push('첫 피해 무효');if(O.und)ch.push('불굴');
+  const dl=G.delta&&G.delta[s]&&Date.now()-G.delta[s].t<3500?G.delta[s]:null;
+  const lbl=main?(me?'내 예상 피해':'상대 예상 피해'):(me?'다음 내 공격 예상':'다음 상대 공격 예상');
+  return `<div class="pvbox ${me?'me':'foe'}${O.kill?' kill':''}${main?'':' sub'}${dl?' chg '+(dl.good?'good':'bad'):''}" aria-label="${lbl} ${d.dmg}">
+    <span class="pva">${me?'▲':'▼'}</span>
+    <div><div class="pvl">${lbl}</div><div class="pvn">${dl&&dl.from!==d.dmg?`<s>${dl.from}</s>`:''}${d.dmg}</div></div>
+    <div class="pvd"><div class="pvf">${d.f}</div>${ch.length?`<div class="pvc">${ch.map(c=>`<i>${c}</i>`).join('')}</div>`:''}<div class="pvr">${dl&&dl.fromRes!==O.res?`<s>${dl.fromRes}</s> → `:''}${O.res}</div>${dl?`<div class="pvx">${dl.reason}</div>`:''}</div></div>`;
+}
+function snap(){if(!G.p[0].field[1]||!G.p[1].field[1])return null;return [0,1].map(s=>{const O=outcome(s);return {dmg:O.d.dmg,res:O.res,score:O.score,adj:adj(G.p[s])}})}
+function deltaFx(before,reason){
+  const after=snap();if(!before||!after)return;
+  G.delta=G.delta||{};let any=false;
+  for(const s of [0,1]){
+    const b=before[s],a=after[s];
+    if(b.dmg===a.dmg&&b.res===a.res)continue;
+    any=true;
+    const good=s===0?a.score>b.score:a.score<b.score;
+    const why=(b.adj!==a.adj?`인접 보너스 ${a.adj?'+1 생김':'사라짐'} · `:'')+reason;
+    G.delta[s]={from:b.dmg,to:a.dmg,fromRes:b.res,good,reason:why,t:Date.now()};
+    const P=pos(1-s);
+    const html=`<div class="dlt ${good?'good':'bad'}"><div class="dr">${why}</div>${b.dmg!==a.dmg?`<div class="dn2"><s>${b.dmg}</s><span>→</span><b>${a.dmg}</b><small>${s===0?'내 공격 피해':'상대 공격 피해'}</small></div>${b.res!==a.res?`<div class="dres">${a.res}</div>`:''}`:`<div class="dk">${s===0?'내 공격 결과':'상대 공격 결과'}</div><div class="dn3"><s>${b.res}</s><span>→</span><b>${a.res}</b></div>`}</div>`;
+    const d=spawn(html,P.x,P.y+(s===0?P.h*.05:-P.h*.05),'dltw');
+    play(d,RM?[{opacity:1},{opacity:1,offset:.85},{opacity:0}]:[{transform:`${CT} scale(.3)`,opacity:0},{transform:`${CT} scale(1.15)`,opacity:1,offset:.1},{transform:`${CT} scale(1)`,offset:.18},{transform:`${CT} scale(1)`,opacity:1,offset:.85},{transform:`${CT} translateY(-30px)`,opacity:0}],{duration:2500});
+  }
+  if(any){render();clearTimeout(G.dT);G.dT=setTimeout(()=>{G.delta={};if(G.phase==='main'||G.phase==='aim')render()},3500)}
+}
 function predFor(si){
   const P=predInfo();if(!P||P.s===si)return null;
   if(P.d.dmg===0)return {cls:'z',txt:P.d.guard?'무효 예상':'피해 0 예상'};
@@ -307,17 +361,8 @@ function render(){
     mid=`<div class="t">${who}</div><div class="s">${G.turn===0?'장비 설치 → 아이템 1장 → 공격':'상대가 생각하는 중…'}</div>`;
   }else if(G.phase==='aim'){mid=`<div class="t" style="color:#ff8a7d">상대가 공격합니다!</div><div class="s">아래 예상 피해를 확인하세요</div>`}
   else mid=`<div class="t">${G.msg||''}</div>`;
-  const P=predInfo();
-  if(P){
-    const me=P.s===0,d=P.d,ch=[];
-    if(d.adv)ch.push('상성 ×2');if(d.ad)ch.push('인접 +1');if(d.boost)ch.push('공격력 증가 +1');if(d.red)ch.push('피해 감소 −2');if(d.guard)ch.push('첫 피해 무효');if(P.und)ch.push('불굴');
-    const res=d.dmg===0?(d.guard?'첫 피해 무효로 막힘':'피해 없음'):P.kill?'격파 예상!':P.und?'불굴로 체력 1 남음':`상대 체력 ${P.hp} → ${P.after}`;
-    mid=`<div class="mrow"><div class="mtxt">${mid}</div><div class="pvbox ${me?'me':'foe'}${P.kill?' kill':''}" aria-label="예상 피해 ${d.dmg}">
-      <span class="pva">${me?'▲':'▼'}</span>
-      <div><div class="pvl">${me?'내 예상 피해':'상대 예상 피해'}</div><div class="pvn">${d.dmg}</div></div>
-      <div class="pvd"><div class="pvf">${d.f}</div>${ch.length?`<div class="pvc">${ch.map(c=>`<i>${c}</i>`).join('')}</div>`:''}<div class="pvr">${me?res:res.replace('상대 체력','내 체력')}</div></div></div></div>`;
-  }
-  if(G.last&&G.phase!=='place')mid+=`<div class="last">직전 공격 · ${G.last.t} <b class="${G.last.d?'':'z'}">${G.last.d} 피해</b></div>`;
+  if((G.phase==='main'||G.phase==='aim')&&G.p[0].field[1]&&G.p[1].field[1])
+    mid=`<div class="mrow"><div class="mtxt">${mid}</div><div class="pvs">${pvRow(G.turn,true)}${pvRow(1-G.turn,false)}</div></div>`;
   $('mid').innerHTML=mid;
   // 트레이
   const p=G.p[0];let t='';
@@ -488,11 +533,13 @@ function ask(html){return new Promise(res=>{modal(html);G.modalRes=v=>{closeModa
 
 /* ---------- 행동 ---------- */
 function install(s,h,slot){
+  const bf=snap();
   const p=G.p[s],k=p.hand.splice(h,1)[0],m=p.field[slot];m.eq={k,used:false};
   log(`${s?'상대':'나'}: ${mname(m)}에 장비 ‘${ID[k].n}’ 설치`,s?'foe':'me');
-  render();eqFx(s,slot,k);
+  render();eqFx(s,slot,k);setTimeout(()=>deltaFx(bf,`${s?'상대':'내'} ‘${ID[k].n}’`),RM?0:800);
 }
 async function useItem(s,h){
+  const bf=snap();
   const p=G.p[s],k=p.hand.splice(h,1)[0],C=p.field[1],who=s?'상대':'나';
   G.usedItem=true;let healed=0;
   if(k==='reduce'){C.red=true;log(`${who}: ‘피해 감소’를 ${mname(C)} 아래에 설치`,s?'foe':'me')}
@@ -507,11 +554,12 @@ async function useItem(s,h){
     p.hand.push(top[pick]);
     log(`${who}: ‘예측’ — 덱 위 ${top.length}장 중 1장을 가져옴${s?'':` (${ID[top[pick]].n})`}`,s?'foe':'me');
   }
-  render();itemFx(s,k,healed);await sleep(RM?300:900);
+  render();itemFx(s,k,healed);setTimeout(()=>deltaFx(bf,`${s?'상대':'내'} ‘${ID[k].n}’`),RM?0:1000);await sleep(RM?300:1500);
 }
 async function doAttack(s){
   const a=G.p[s],d=G.p[1-s],A=a.field[1],D=d.field[1];
   const r=damage(s,G.boost),before=D.hp;
+  clearTimeout(G.dT);document.querySelectorAll('.dltw').forEach(e=>e.remove());
   await attackFx(s);
   if(D.red){D.red=false;reduceBreakFx(1-s)}
   if(r.guard){D.eq.used=true;guardFx(1-s)}
@@ -639,7 +687,7 @@ async function playRound(){
   log(`${first?'상대':'나'}의 선공 — ${first?'상대':'내'}가 4장, ${first?'내':'상대'}가 5장을 뽑음`,'sys');
   G.turn=first;
   while(true){
-    G.usedItem=false;G.boost=0;G.selCard=null;G.phase='main';render();
+    G.usedItem=false;G.boost=0;G.selCard=null;G.delta={};G.phase='main';render();
     if(G.p[G.turn].ai){await aiTurn(G.turn);G.phase='aim';render();await sleep(1300)}
     else await new Promise(r=>G.attackRes=r);
     G.phase='busy';G.msg=G.turn?'상대의 공격':'나의 공격';render();
