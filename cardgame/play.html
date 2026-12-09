@@ -137,11 +137,20 @@ button:focus-visible,.slot:focus-visible,.hc:focus-visible{outline:2px solid var
 .last b{color:#ff8a7d;font-size:18px}
 .last b.z{color:#cfc6dd}
 .log li b{color:#ff8a7d}
+
+/* 화면 전환 */
+.veil{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 50%,#241a33 0%,#0b0810 70%);display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .55s ease}
+.veil i{width:64px;height:64px;border:2px solid #d8b25a;transform:rotate(45deg) scale(.6);opacity:0;transition:transform .55s ease,opacity .55s ease;box-shadow:0 0 30px #d8b25a66,inset 0 0 20px #d8b25a44}
+.veil.on{opacity:1;pointer-events:auto}.veil.on i{transform:rotate(45deg) scale(1);opacity:1}
+.veil.out{opacity:1;animation:vout .8s .15s ease forwards}.veil.out i{opacity:1;transform:rotate(45deg) scale(1);animation:vin .8s .15s ease forwards}
+@keyframes vout{to{opacity:0}}@keyframes vin{to{transform:rotate(45deg) scale(1.8);opacity:0}}
+@media(prefers-reduced-motion:reduce){.veil,.veil i{transition-duration:.15s}.veil.out,.veil.out i{animation-duration:.2s;animation-delay:0s}}
 </style>
 </head>
 <body>
+<div class="veil out" id="veil" aria-hidden="true"><i></i></div>
 <header class="top">
-  <a href="index.html">← 규칙서</a>
+  <a href="index.html" data-go>← 규칙서</a>
   <span id="rnd">1라운드</span>
   <div class="score" aria-label="점수"><span>나</span><b id="sc0">0</b>:<b id="sc1">0</b><span>상대</span></div>
   <button class="btn" id="newg">새 게임</button>
@@ -668,6 +677,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&G&&G.selCard!=null&
 $('newg').addEventListener('click',()=>location.reload());
 playMatch();
 }
+</script>
+<script>
+{const v=document.getElementById('veil');
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();v.classList.remove('out');v.classList.add('on');setTimeout(()=>{location.href=a.getAttribute('href')},matchMedia('(prefers-reduced-motion: reduce)').matches?150:600)});
+addEventListener('pageshow',e=>{if(e.persisted){v.classList.remove('on');v.classList.add('out')}});}
 </script>
 </body>
 </html>

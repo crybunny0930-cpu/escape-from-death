@@ -112,6 +112,14 @@ ol.steps li:last-child::after{display:none}
 @media(max-width:700px){.calc{grid-template-columns:1fr}.res{border-left:0;border-top:1px solid var(--line);padding:22px 0 0}}
 footer{padding:32px max(5vw,16px);color:var(--dim);font-size:14px;text-align:center;border-top:1px solid var(--line)}
 @media(max-width:600px){.tbl{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--gold);font-size:13px}.stack td:empty{display:none}.cards{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}}
+
+/* 화면 전환 */
+.veil{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 50%,#241a33 0%,#0b0810 70%);display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .55s ease}
+.veil i{width:64px;height:64px;border:2px solid #d8b25a;transform:rotate(45deg) scale(.6);opacity:0;transition:transform .55s ease,opacity .55s ease;box-shadow:0 0 30px #d8b25a66,inset 0 0 20px #d8b25a44}
+.veil.on{opacity:1;pointer-events:auto}.veil.on i{transform:rotate(45deg) scale(1);opacity:1}
+.veil.out{opacity:1;animation:vout .8s .15s ease forwards}.veil.out i{opacity:1;transform:rotate(45deg) scale(1);animation:vin .8s .15s ease forwards}
+@keyframes vout{to{opacity:0}}@keyframes vin{to{transform:rotate(45deg) scale(1.8);opacity:0}}
+@media(prefers-reduced-motion:reduce){.veil,.veil i{transition-duration:.15s}.veil.out,.veil.out i{animation-duration:.2s;animation-delay:0s}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -124,7 +132,7 @@ footer{padding:32px max(5vw,16px);color:var(--dim);font-size:14px;text-align:cen
     <p>세 장의 몬스터를 필드에 세우고, 가운데 카드끼리 번갈아 맞붙는 다크 판타지 대전 카드게임.</p>
     <p>가위바위보 상성과 아이템 카드를 읽는 심리전이 핵심입니다.</p>
     <div class="chips"><span class="chip">2인 대전</span><span class="chip">1인 30장</span><span class="chip">먼저 2판 승리</span></div>
-    <a class="play" href="play.html">컴퓨터와 대전하기 →</a>
+    <a class="play" href="play.html" data-go>컴퓨터와 대전하기 →</a>
     <div class="fan" aria-hidden="true">
       <img src="cards/knight1.webp" alt=""><img src="cards/warrior2.webp" alt=""><img src="cards/hero.webp" alt=""><img src="cards/wizard2.webp" alt=""><img src="cards/back-monster.webp" alt="">
     </div>
@@ -132,7 +140,7 @@ footer{padding:32px max(5vw,16px);color:var(--dim);font-size:14px;text-align:cen
 </header>
 
 <nav aria-label="목차"><div class="scroll">
-  <a href="#intro">게임 소개</a><a href="#parts">구성물</a><a href="#cards">카드 도감</a><a href="#rules">상성·보너스</a><a href="#setup">준비·진행</a><a href="#battle">전투</a><a href="#damage">피해 계산</a><a href="#calc">피해 계산기</a><a href="play.html" style="color:var(--gold2)">▶ 플레이</a>
+  <a href="#intro">게임 소개</a><a href="#parts">구성물</a><a href="#cards">카드 도감</a><a href="#rules">상성·보너스</a><a href="#setup">준비·진행</a><a href="#battle">전투</a><a href="#damage">피해 계산</a><a href="#calc">피해 계산기</a><a href="play.html" data-go style="color:var(--gold2)">▶ 플레이</a>
 </div></nav>
 
 <main>
@@ -406,6 +414,12 @@ function calc(){
 document.querySelector('.calc').addEventListener('input',calc);
 calc();
 }
+</script>
+<div class="veil" id="veil" aria-hidden="true"><i></i></div>
+<script>
+{const v=document.getElementById('veil');
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();v.classList.remove('out');v.classList.add('on');setTimeout(()=>{location.href=a.getAttribute('href')},matchMedia('(prefers-reduced-motion: reduce)').matches?150:600)});
+addEventListener('pageshow',e=>{if(e.persisted){v.classList.remove('on');v.classList.add('out')}});}
 </script>
 </body>
 </html>
