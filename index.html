@@ -9466,7 +9466,7 @@ function achEscape(){if(!achRunOk()||G.__achW)return;G.__achW=1;const a=AA(),h=a
  const sub=(rw,lab)=>{for(const k in rw)if(!String(k).startsWith("ti:"))O.cur[k]=(O.cur[k]||0)-rw[k];(res.dups=res.dups||[]).push(lab)};
  for(const key in l.ach.claimed)if(r.ach.claimed[key]&&!b.ach.claimed[key]){const rw=achRwOf(key);if(rw)sub(rw,achName("a:"+key)+" 보상")}
  for(const id in l.chal.claimed)if(r.chal.claimed[id]&&!b.chal.claimed[id]){const c=CHL.find(x=>x.id==id);if(c)sub(c.rw,`도전 과제 「${c.n}」 보상`)}
- res.neg=[];for(const k in O.cur)if(O.cur[k]<0)res.neg.push(k)}catch(e){console.error(e)}return res}}
+ res.neg=(res.neg||[]).filter(k=>/^base\./.test(k));for(const k in O.cur)if(O.cur[k]<0)res.neg.push(k)}catch(e){console.error(e)}return res}} // V387: 거점 자원 음수(base.*)는 유지
 // 보상 수령
 ;window.__ACH=(n,v,w)=>w?eval(n+"=v"):eval(n);
 function achClaim(key){const a=AA();if(a.ach.claimed[key])return null;const [id,t]=key.split(":"),it=ACHL.find(x=>x.id==id);if(!it)return null;if(it.v(a)<+t)return null;const rw=achRwOf(key);if(!rw)return null;a.ach.claimed[key]=Date.now();for(const k in rw)curAdd(k,rw[k]);return rw}
@@ -9570,7 +9570,7 @@ function acctFresh(a){try{a=acctFix(cl(a));const b=acctFix(acctBlank());return a
 // ---------- 3자 병합: B(마지막 동기화 기준) · L(이 기기) · R(클라우드) ----------
 // 재화·횟수·경험치는 "클라우드 값 + 이 기기에서의 변화량"으로 합쳐 어느 쪽 변화도 잃지 않는다
 // 같은 일회성 보상을 두 기기에서 모두 받았다면 한 번만 인정한다 (중복 지급 방지)
-function merge3(B,L,R){B=acctFix(cl(B));L=acctFix(cl(L));R=acctFix(cl(R));const O=cl(R),neg=[];
+function merge3(B,L,R){B=acctFix(cl(B));L=acctFix(cl(L));R=acctFix(cl(R));const O=cl(R),neg=[],warn=[];
  const ks=new Set([...Object.keys(B.cur),...Object.keys(L.cur),...Object.keys(R.cur)]);
  for(const k of ks)O.cur[k]=(R.cur[k]||0)+((L.cur[k]||0)-(B.cur[k]||0));
  let xp=xpTot(R)+(xpTot(L)-xpTot(B));const dupRew=rw=>{for(const k in rw)O.cur[k]=(O.cur[k]||0)-rw[k]};const dups=[];
@@ -9594,9 +9594,12 @@ function merge3(B,L,R){B=acctFix(cl(B));L=acctFix(cl(L));R=acctFix(cl(R));const 
  if(chg(L.regen,B.regen))O.regen=cl(L.regen);
  {const lt=L.ti||{},rt=R.ti||{},bt=B.ti||{};if(lt.own||rt.own){O.ti={own:[...new Set([...(rt.own||[]),...(lt.own||[])])],eq:[...new Set(chg(lt.eq,bt.eq)?(lt.eq||[]):(rt.eq||lt.eq||[]))].slice(0,3),lv:(()=>{const o={},rl=rt.lv||{},ll=lt.lv||{};for(const k of new Set([...Object.keys(rl),...Object.keys(ll)]))o[k]=Math.max(rl[k]||0,ll[k]||0);return o})()}}}
  {const lc=L.camp||{},rc=R.camp||{},bc=B.camp||{};if(L.camp||R.camp){const m=cl(rc);for(const ch of new Set([...Object.keys(lc),...Object.keys(rc)])){const l=lc[ch]||{},r=rc[ch]||{},b=bc[ch]||{};m[ch]={clr:Math.max(l.clr||0,r.clr||0),evs:Object.assign({},r.evs||{},l.evs||{}),done:Object.assign({},r.done||{},l.done||{}),sv:(l.svT||0)>=(r.svT||0)?cl(l.sv||null):cl(r.sv||null),svT:Math.max(l.svT||0,r.svT||0)}}O.camp=m}} // V342: 캠페인 진행 병합
+ // V387 F1: 최후의 거점(ACC.base) 3자 병합 — 규칙은 거점 블록의 __bMerge (없거나 오류면 바뀐 쪽 선택)
+ if(B.base||L.base||R.base){try{if(typeof window.__bMerge!="function")throw 0;const mb=window.__bMerge(B.base,L.base,R.base);if(mb){if(mb.v===undefined)delete O.base;else O.base=mb.v;neg.push(...mb.neg);dups.push(...mb.dups);warn.push(...mb.warn)}}
+  catch(_){if(chg(L.base,B.base)){O.base=cl(L.base);if(chg(R.base,B.base))warn.push("거점 데이터를 자동으로 합치지 못해 이 기기의 거점을 사용했습니다")}}}
  O.t=Math.max(L.t||0,R.t||0);
  for(const k in O.cur)if(O.cur[k]<0)neg.push(k);
- return {acct:O,neg,dups}}
+ return {acct:O,neg,dups,warn}}
 // ---------- 백엔드 1: claude.ai 실행 환경 ----------
 const BK={};
 BK.claude={id:"claude",name:"claude.ai 계정 클라우드",
@@ -9968,7 +9971,7 @@ function syncPlan(M,R,L,Lr,o){const P={acct:null,run:null,conflict:null};const f
  if(!R||!R.acct)P.acct={v:L,push:1};
  else if(force.acct=="local")P.acct={v:L,push:1};
  else if(force.acct=="cloud")P.acct={v:acctFix(cl(R.acct)),push:0};
- else if(M.base){const m=merge3(M.base,L,R.acct);if(m.neg.length)cf.acct={why:"neg",neg:m.neg,merged:m.acct};else P.acct={v:m.acct,push:noT(m.acct)!==noT(R.acct),dups:m.dups}}
+ else if(M.base){const m=merge3(M.base,L,R.acct);if(m.neg.length)cf.acct={why:"neg",neg:m.neg,merged:m.acct};else P.acct={v:m.acct,push:noT(m.acct)!==noT(R.acct),dups:m.dups,warn:m.warn}}
  else if(noT(acctFix(cl(R.acct)))===noT(acctFix(cl(L))))P.acct={v:acctFix(cl(R.acct)),push:0};
  else if(acctFresh(L))P.acct={v:acctFix(cl(R.acct)),push:0};
  else if(acctFresh(R.acct))P.acct={v:L,push:1};
@@ -10012,7 +10015,7 @@ async function syncNow(o){o=o||{};if(SY.busy){SY.again=1;return SY.st}SY.busy=1;
   if(any){const w=await A0.b.put(parts,rev);if(!w.ok){if(w.conflict&&retry++<2)continue;throw new Error("다른 기기의 저장과 겹쳐 다시 시도해야 합니다")}rev=w.rev}
   // 로컬 반영 — 동기화 도중 이 기기에서 또 바뀐 값은 잃지 않도록 한 번 더 병합
   const now=acctFix(cl(acctRaw()));let fin=P.acct.v;if(noT(now)!==noT(L)){fin=merge3(L,now,P.acct.v).acct}
-  if(noT(fin)!==noT(now)){acctAdopt(fin);try{acSync(1)}catch(_){}}
+  if(noT(fin)!==noT(now)){acctPrevKeep(now,"sync");acctAdopt(fin);try{acSync(1)}catch(_){}}
   if(unl.some(x=>!Lu.includes(x)))unlSet(unl);
   // 탈출 기준점: 양쪽이 같은 진행을 가리키게 된 시각
   let runT=Lr.svT,adopted=0;
@@ -10020,14 +10023,22 @@ async function syncNow(o){o=o||{};if(SY.busy){SY.again=1;return SY.st}SY.busy=1;
   const nm={who:A0.uid,base:P.acct.v,rev,runT,unl,last:Date.now()};
   metaSet(nm);SY.st=unsynced()?"pending":"ok";SY.err="";SY.fail=0;
   if(P.acct&&P.acct.dups&&P.acct.dups.length)try{acToast("두 기기에서 같은 보상을 받아 한 번만 인정했습니다: "+P.acct.dups.join(", "))}catch(_){}
+  if(P.acct&&P.acct.warn&&P.acct.warn.length)try{setTimeout(()=>acToast("동기화 확인 필요: "+P.acct.warn.join(" · ")),P.acct.dups&&P.acct.dups.length?2600:0)}catch(_){}
   if(adopted||(fin!==now&&mode=="menu"))try{if(mode=="menu"&&!document.querySelector(".ov"))render()}catch(_){}
   if(SY.st=="pending")syncSchedule(1500);
   break}
  }catch(e){SY.fail++;const off=e&&e.net||navigator.onLine===false;SY.st=off?"offline":"error";SY.err=off?"서버에 연결할 수 없습니다. 이 기기에 저장된 변경 사항은 연결되면 다시 보냅니다.":("동기화 실패: "+((e&&(e.message||e.code))||e));if(e&&e.auth){SY.err="로그인이 만료되었습니다. 설정 → 저장 · 동기화에서 다시 로그인해 주세요."}syncSchedule(Math.min(300000,15000*Math.pow(2,Math.min(4,SY.fail-1))))}
  finally{SY.busy=0;paintSync();if(SY.again){SY.again=0;syncSchedule(2000)}}return SY.st}
+// V387 F1: 동기화로 이 기기 계정을 바꾸기 직전 상태 1세대 보관 (이 기기 전용 · 동기화하지 않음)
+const PREVK="dd_acct_prev";
+function acctPrevKeep(a,why){try{localStorage.setItem(PREVK,JSON.stringify({t:Date.now(),why,acct:a}))}catch(_){}}
+const acctPrevGet=()=>{try{const o=JSON.parse(localStorage.getItem(PREVK)||"null");return o&&o.acct&&typeof o.acct=="object"?o:null}catch(_){return null}};
+// 되돌리기: 보관본을 이 기기에 적용하고 클라우드에도 그대로 보냄 (지금 상태는 다시 보관 → 되돌리기 취소 가능)
+async function acctPrevRestore(){const p=acctPrevGet();if(!p)return "보관된 상태가 없습니다";const cur=acctRaw();acctPrevKeep(cur,"restore");
+ acctAdopt(acctFix(cl(p.acct)));const M=meta();if(M.who){M.force={acct:"local",run:null};metaSet(M)}try{await syncNow({silent:1})}catch(_){}try{render()}catch(_){}return ""}
 // 충돌 해결
 async function syncResolve(ch){const c=SY.conflict;if(!c)return;const M=meta();M.who=c.A0.uid;M.force={acct:ch.acct||null,run:ch.run||null};
- if(ch.acct=="cloud"&&c.R&&c.R.acct){acctAdopt(acctFix(cl(c.R.acct)))}
+ if(ch.acct=="cloud"&&c.R&&c.R.acct){acctPrevKeep(acctRaw(),"conflict");acctAdopt(acctFix(cl(c.R.acct)))}
  if(ch.run=="cloud"&&c.R){if(c.R.sav)localStorage.setItem(SAVEK,c.R.sav);else{rmSave();localStorage.setItem("dd_clrT",String(c.R.svT||Date.now()))}if(!runIdle()){try{B=null}catch(_){}try{evt=null}catch(_){}try{G=null}catch(_){}mode="menu"}}
  metaSet(M);SY.conflict=null;SY.cfSeen=0;await syncNow({silent:1});try{render()}catch(_){}}
 // 기존 함수 이름으로 연결 (saveGame · clearSave · acctSave · unlAdd가 부르는 지점 그대로 사용)
@@ -10066,7 +10077,8 @@ const devName=k=>k||"다른 기기";
  const P=_sp.call(this,M,R,L,Lr,o);if(!P.conflict){try{if(P.run&&P.run.adopt&&Lr.sav&&R&&Lr.sav!==R.sav)bakAdd("run","다른 기기의 더 최근 기록으로 바뀌기 전 이 기기의 탈출 진행",Lr.sav)}catch(_){}return P}
  const cf=P.conflict,msg=[];
  if(cf.acct){
-  if(cf.acct.why=="neg"){const raw=cl(cf.acct.merged),fixed=[];for(const k in (raw.cur||{}))if(raw.cur[k]<0){fixed.push(`${ECON.cur[k]?ECON.cur[k][0]:k} ${raw.cur[k]}`);raw.cur[k]=0}const v=acctFix(raw);
+  if(cf.acct.why=="neg"){const raw=cl(cf.acct.merged),fixed=[];for(const k in (raw.cur||{}))if(raw.cur[k]<0){fixed.push(`${ECON.cur[k]?ECON.cur[k][0]:k} ${raw.cur[k]}`);raw.cur[k]=0}
+   /* V387: 최후의 거점 자원도 같은 방식으로 0에 맞추고 이름 표시 */try{const b=raw.base;if(b&&b.res)for(const k in b.res)if(b.res[k]<0){fixed.push(`${window.__bResName?window.__bResName("base."+k):k} ${b.res[k]}`);b.res[k]=0}if((cf.acct.neg||[]).includes("base.xpN"))fixed.push(window.__bResName?window.__bResName("base.xpN"):"거점 원정 허가")}catch(_){}const v=acctFix(raw);
    bakAdd("acct","재화 조정 전 이 기기의 계정",L);P.acct={v,push:1};msg.push(`두 기기에서 같은 재화를 함께 써서 합치면 모자라게 된 재화${fixed.length?`(${fixed.join(", ")})`:""}를 0으로 맞췄습니다.`)}
   else{const Ra=acctFix(cl(R.acct));if(progCmp(acctProg(L),acctProg(Ra))>=0){bakAdd("acct","덮어쓰기 전 클라우드 계정",Ra);P.acct={v:L,push:1};msg.push("이 기기의 계정 진행이 더 많아 이 기기 쪽을 썼습니다.")}
    else{bakAdd("acct","덮어쓰기 전 이 기기의 계정",L);P.acct={v:Ra,push:0};msg.push("클라우드 계정 진행이 더 많아 클라우드 쪽을 썼습니다.")}}}
@@ -10151,10 +10163,12 @@ function syncUI(){const ses=jget(SBSESK,null),n0=ME.nick,a0=ME.admin;
  <div class="sys2"><h3>계정 로그인</h3>${!sbOk()?`<p class="dim syn">서버 설정이 없어 로그인할 수 없습니다.</p>`
   :ses&&ses.user?`<p class="syn">로그인: <b>${rkEsc(ses.user.email||ses.user.id)}</b>${ME.admin?' <em class="rkadm">관리자</em>':""}</p>${ME.admin?"":`<div class="syr"><span>랭킹 닉네임</span><b>${ME.nick?rkEsc(ME.nick):"미설정"}</b></div><div class="syf"><input id="nkin" maxlength="12" placeholder="${ME.nick?"새 닉네임":"닉네임 (2~12자 · 한글/영문/숫자/_)"}"><button class="hbtn" id="nkgo">${ME.nick?"닉네임 변경":"닉네임 정하기"}</button></div>`}${ME.admin?'<p class="dim syn">관리자(파워) 계정입니다. 설정에서 개발자 도구를 쓸 수 있고, 이 계정의 점수는 랭킹에 기록되지 않습니다.</p>':""}<div id="syst">${statusHTML()}</div><div class="syb"><button class="hbtn pri" id="sygo">⟳ 지금 동기화</button>${SY.st=="conflict"?'<button class="hbtn dng" id="sycf">⚠ 충돌 해결</button>':""}<button class="hbtn" id="sbout">로그아웃</button></div><details class="sypw"><summary>🔑 비밀번호 변경</summary><form class="syf" id="pwf" onsubmit="return false"><input type="text" autocomplete="username" value="${rkEsc(ses.user.email||"")}" hidden><input id="pwcur" type="password" autocomplete="current-password" placeholder="현재 비밀번호"><input id="pwn1" type="password" autocomplete="new-password" placeholder="새 비밀번호 (6자 이상)"><input id="pwn2" type="password" autocomplete="new-password" placeholder="새 비밀번호 한 번 더"><button class="hbtn pri" id="pwgo" type="submit">비밀번호 바꾸기</button></form><p class="dim syn">운영자에게 임시 비밀번호를 받았다면, 그 임시 비밀번호를 「현재 비밀번호」에 넣으세요. 바꾼 뒤에는 다른 기기에서도 새 비밀번호로 로그인합니다.</p><p class="syerr" id="pwmsg"></p></details><details class="sypw" id="rcbox"><summary>🧩 복구 코드 <small class="rcst dim"></small></summary><p class="dim syn">비밀번호를 잊었을 때 「비밀번호 찾기」에서 복구 코드로 새 비밀번호를 정할 수 있습니다. 발급할 때 한 번만 보여 주니 꼭 적어 두세요.</p><button class="hbtn pri" id="rcgo" type="button">복구 코드 발급</button><p class="syerr" id="rcmsg"></p></details><p class="dim syn">레벨·재화·보유 캐릭터와 현재 탈출 진행은 같은 계정으로 로그인한 모든 기기가 공유합니다. 소리·화면·조작 설정은 기기마다 따로 저장됩니다. 로그아웃하면 이 기기의 계정 데이터는 비워지고, 다시 로그인하면 서버에서 불러옵니다.</p>`
   :`<div class="syf"><input id="sbem" type="email" autocomplete="username" placeholder="이메일"><input id="sbpw" type="password" autocomplete="current-password" placeholder="비밀번호 (6자 이상)"><button class="hbtn pri" id="sbin">로그인</button><button class="hbtn" id="sbup">계정 만들기</button><button class="hbtn" id="sbfg">비밀번호 찾기</button></div><p class="dim syn">로그인하지 않아도 이 기기에서 계속 플레이할 수 있고, 나중에 로그인하면 지금까지의 진행을 클라우드로 옮길 수 있습니다.</p>`}<p class="syerr" id="sbmsg"></p></div>
- <div id="cbak"></div><p class="syerr" id="bkmsg"></p>`);
+ <div id="syprev"></div><div id="cbak"></div><p class="syerr" id="bkmsg"></p>`);
  e.querySelector(".bagbox").classList.add("sybox");const $=id=>e.querySelector("#"+id),msg=t=>{const m=$("sbmsg");if(m)m.textContent=t||""};
  const reopen=()=>{e.remove();syncUI()};
  mountBackupCode($("cbak"),t=>{const m=$("bkmsg");if(m)m.textContent=t||""});
+ {const pv=acctPrevGet(),box=$("syprev");if(pv&&box){box.innerHTML=`<details class="sypw"><summary>동기화 직전 상태로 되돌리기</summary><p class="dim syn">${pv.why=="restore"?"되돌리기 직전":pv.why=="conflict"?"저장 충돌에서 클라우드를 고르기 직전":"마지막 동기화가 이 기기 데이터를 바꾸기 직전"}의 계정(${fmtTm(pv.t)})이 이 기기에 보관되어 있습니다. 되돌리면 그 상태가 이 기기와 클라우드에 적용되고, 그 뒤 다른 기기에서 한 진행은 사라집니다.</p><div class="syb"><button class="hbtn dng" id="pvgo">이 상태로 되돌리기</button></div></details>`;
+  const g=box.querySelector("#pvgo");g.onclick=async()=>{if(!g._c){g._c=1;g.textContent="지금 계정이 덮어써집니다 · 한 번 더";return}g.disabled=true;const r=await acctPrevRestore();try{acToast(r||"동기화 직전 상태로 되돌렸습니다. (지금 상태는 다시 보관했습니다)")}catch(_){}reopen()}}}
  if($("sygo"))$("sygo").onclick=async()=>{$("sygo").disabled=true;await syncNow({manual:1});paintSync();const b=$("sygo");if(b)b.disabled=false};
  if($("sycf"))$("sycf").onclick=()=>conflictUI();
  if($("sbout"))$("sbout").onclick=()=>ddLogout($("sbout"),msg);if($("pwgo"))$("pwgo").onclick=()=>ddPwChange(ses.user.email,$("pwcur"),$("pwn1"),$("pwn2"),$("pwgo"),t=>{const m=$("pwmsg");if(m){m.textContent=t||"";m.classList.toggle("ok",/바꿨습니다/.test(t||""))}});
@@ -10167,8 +10181,8 @@ function syncUI(){const ses=jget(SBSESK,null),n0=ME.nick,a0=ME.admin;
 const atobSafe=k=>{try{return atob((k.split(".")[1]||"").replace(/-/g,"+").replace(/_/g,"/"))}catch(_){return ""}};
 function conflictUI(){const c=SY.conflict;if(!c)return;const R=c.R||{},La=c.L,Ra=R.acct?acctFix(cl(R.acct)):null,cf=c.P.conflict;
  const lvT=a=>a?`Lv.${a.lv.lv} (${a.lv.exp} EXP)`:"없음";const cur=a=>a?Object.keys(ECON.cur).map(k=>`${ECON.cur[k][0]} ${a.cur[k]||0}`).join(" · "):"-";
- const rows=[["마지막 수정",`${fmtTm(La.t)} · ${DEV.kind}`,`${fmtTm(R.t||(Ra&&Ra.t))} · ${(R.dev&&R.dev.kind)||"다른 기기"}`],["계정 레벨",lvT(La),lvT(Ra)],["보유 캐릭터",La.own.length+"명",Ra?Ra.own.length+"명":"-"],["재화",cur(La),cur(Ra)],["모집 횟수",`일반 ${La.gacha.sv.total} · 인카운터 ${La.gacha.enc.total}`,Ra?`일반 ${Ra.gacha.sv.total} · 인카운터 ${Ra.gacha.enc.total}`:"-"],["탈출 진행",runInfo(c.Lr.sav)+(c.Lr.svT?" · "+fmtTm(c.Lr.svT):""),runInfo(R.sav)+(R.svT?" · "+fmtTm(R.svT):"")]];
- const why=[cf.acct?(cf.acct.why=="neg"?`계정: 다른 기기에서 먼저 쓴 재화(${cf.acct.neg.map(k=>ECON.cur[k]?ECON.cur[k][0]:k).join(", ")})가 이 기기에서도 쓰여 합치면 음수가 됩니다.`:"계정: 이 기기와 클라우드에 서로 다른 진행 기록이 있습니다."):"",cf.run?(cf.run.why=="first"?"탈출: 이 기기와 클라우드에 서로 다른 탈출 진행이 있습니다.":"탈출: 마지막 동기화 뒤 두 기기에서 각각 탈출을 진행했습니다."):""].filter(Boolean);
+ const rows=[["마지막 수정",`${fmtTm(La.t)} · ${DEV.kind}`,`${fmtTm(R.t||(Ra&&Ra.t))} · ${(R.dev&&R.dev.kind)||"다른 기기"}`],["계정 레벨",lvT(La),lvT(Ra)],["보유 캐릭터",La.own.length+"명",Ra?Ra.own.length+"명":"-"],["재화",cur(La),cur(Ra)],["모집 횟수",`일반 ${La.gacha.sv.total} · 인카운터 ${La.gacha.enc.total}`,Ra?`일반 ${Ra.gacha.sv.total} · 인카운터 ${Ra.gacha.enc.total}`:"-"],...((La&&La.base)||(Ra&&Ra.base)?[["최후의 거점",window.__bSum?window.__bSum(La):"-",window.__bSum?window.__bSum(Ra):"-"]]:[]),["탈출 진행",runInfo(c.Lr.sav)+(c.Lr.svT?" · "+fmtTm(c.Lr.svT):""),runInfo(R.sav)+(R.svT?" · "+fmtTm(R.svT):"")]];
+ const why=[cf.acct?(cf.acct.why=="neg"?`계정: 다른 기기에서 먼저 쓴 재화(${cf.acct.neg.map(k=>ECON.cur[k]?ECON.cur[k][0]:(window.__bResName?window.__bResName(k):k)).join(", ")})가 이 기기에서도 쓰여 합치면 음수가 됩니다.`:"계정: 이 기기와 클라우드에 서로 다른 진행 기록이 있습니다."):"",cf.run?(cf.run.why=="first"?"탈출: 이 기기와 클라우드에 서로 다른 탈출 진행이 있습니다.":"탈출: 마지막 동기화 뒤 두 기기에서 각각 탈출을 진행했습니다."):""].filter(Boolean);
  const e=ovBox("syncfx",`<div class="row" style="justify-content:space-between;align-items:center"><h2>⚠ 저장 충돌</h2><button data-ovx class="hbtn">나중에</button></div><p class="syn">${why.join("<br>")}</p><p class="dim syn">선택하기 전까지 이 기기에서 계속 플레이할 수 있지만 클라우드 동기화와 모집·교환은 멈춥니다.</p>
  <div class="syb"><button class="hbtn pri" id="fxc">클라우드 데이터 사용</button><button class="hbtn pri" id="fxl">현재 기기 데이터 사용</button><button class="hbtn" id="fxd">차이 확인 후 선택</button></div>
  <div id="fxdiff" hidden><table class="fxt"><tr><th></th><th>현재 기기 (${DEV.kind})</th><th>클라우드</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>
@@ -15336,6 +15350,82 @@ function log(b,t){b.log.unshift({t,at:Date.now()});b.log=b.log.slice(0,60)}
 // 효과 레벨 = 시설 레벨 + 배치 보너스(일치 특성 1 · 그 외 0.5, 최대 +2). 시설 레벨 0이면 0
 function eff(k,b){b=b||base();const l=b.fac[k]||0;if(!l)return 0;const bon=(b.asg[k]||[]).reduce((s,n)=>s+(trait(n)==k?1:.5),0);return l+Math.min(2,bon)}
 function gainMul(r,b){if(r=="food")return 1+eff("food",b)*.08;if(r=="parts")return 1+eff("ws",b)*.08;if(r=="mat")return 1+eff("ws",b)*.04;if(r=="data")return 1+eff("med",b)*.06+eff("lab",b)*.08;return 1}
+// ---------- V387 F1: 동기화 3자 병합 (B 지난 동기화 · L 이 기기 · R 클라우드) ----------
+// 원칙: 항목마다 B와 비교해 한쪽만 바뀌었으면 그 값을 그대로 쓰고, 양쪽이 모두 바뀐 숫자만 "클라우드 + 이 기기 변화량"으로 합친다
+// 같은 일이 두 기기에서 모두 일어났으면(같은 발전 · 같은 최초 보상 · 같은 의뢰) 정확히 계산할 수 있을 때만 한 번 분량을 되돌린다
+const bJ=JSON.stringify,bCl=x=>x==null?x:JSON.parse(bJ(x)),bDf=(x,y)=>bJ(x)!==bJ(y);
+const wkNum=k=>{const m=/^(\d+)w(\d+)$/.exec(k||"");return m?(+m[1])*100+(+m[2]):-1};
+const bNew=(l,b)=>{const c={};(b||[]).forEach(x=>{const s=bJ(x);c[s]=(c[s]||0)+1});return (l||[]).filter(x=>{const s=bJ(x);if(c[s]>0){c[s]--;return false}return true})};
+// L 기기에서 실제로 받은 보상량: 시설 배율이 B와 L에서 같은 값을 줄 때만 정확 (다르면 null)
+function bGot(rw,Bb,Lb,raw){const o={};for(const k in rw){if(!RN[k])continue;const v=rw[k];if(raw||k=="rec"){o[k]=Math.round(v);continue}const a=Math.round(v*gainMul(k,Bb)),c=Math.round(v*gainMul(k,Lb));if(a!==c)return null;o[k]=a}return o}
+function mergeBase(B0,L0,R0){
+ const neg=[],dups=[],warn=[];
+ if(!isObj(L0)&&!isObj(R0))return null;
+ const B=isObj(B0)?bNorm(bCl(B0)):bBlank(),L=isObj(L0)?bNorm(bCl(L0)):bCl(B),R=isObj(R0)?bNorm(bCl(R0)):bCl(B);
+ if(!bDf(L,B)||!bDf(L,R))return {v:R,neg,dups,warn};
+ if(!bDf(R,B))return {v:L,neg,dups,warn};
+ const O=bCl(R),cnt=(b,l,r)=>(r||0)+((l||0)-(b||0)),sub=(o)=>{for(const k in o)O.res[k]=(O.res[k]||0)-o[k]},add=(o)=>{for(const k in o)O.res[k]=(O.res[k]||0)+o[k]};
+ const newL=bNew(L.log,B.log),newR=bNew(R.log,B.log),hasLog=(arr,t)=>arr.some(e=>e.t===t);
+ // 자원
+ for(const k of new Set([...Object.keys(B.res),...Object.keys(L.res),...Object.keys(R.res)]))O.res[k]=cnt(B.res[k],L.res[k],R.res[k]);
+ // 시설: 높은 레벨. 두 기기가 같은 레벨로 각각 발전했다면 그 단계의 비용 · 발전 횟수를 한 번 되돌림 (양쪽 기록에 그 발전이 남아 있을 때만)
+ let upOv=0;
+ for(const k of FK){const b=B.fac[k]||0,l=L.fac[k]||0,r=R.fac[k]||0;O.fac[k]=Math.max(l,r);
+  for(let lv=b+1;lv<=Math.min(l,r);lv++){const t=`${FAC[k].n} ${lv}레벨 ${lv==1?"건설":"발전"}`;
+   if(hasLog(newL,t)&&hasLog(newR,t)){add(facCost(k,lv));upOv++;dups.push(`${FAC[k].n} Lv.${lv} 발전 비용`)}
+   else warn.push(`${FAC[k].n} Lv.${lv}을 두 기기에서 모두 올렸지만 결제 기록을 확인할 수 없어 비용을 돌려주지 않았습니다`)}}
+ // 지역
+ const firstNew=[];
+ for(const k of new Set([...Object.keys(B.reg),...Object.keys(L.reg),...Object.keys(R.reg)])){const b=B.reg[k],l=L.reg[k],r=R.reg[k];
+  if(!bDf(l,b)){if(r)O.reg[k]=bCl(r);else delete O.reg[k];continue}
+  if(!bDf(r,b)){O.reg[k]=bCl(l);if(l.st=="sec"&&!(b&&b.st=="sec"))firstNew.push(k);continue}
+  const bs=b&&b.st=="sec",o=Object.assign({},r||{});o.st=(l&&l.st=="sec")||(r&&r.st=="sec")?"sec":"found";o.n=cnt(b&&b.n,l&&l.n,r&&r.n);
+  const ats=[l&&l.at,r&&r.at].filter(x=>x>0);if(ats.length)o.at=Math.min(...ats);
+  if(!bs&&l&&l.st=="sec"&&!(r&&r.st=="sec"))firstNew.push(k);
+  if(!bs&&l&&l.st=="sec"&&r&&r.st=="sec"&&REG[k]){const g=bGot(REG[k].first,B,L);if(g){sub(g);dups.push(`${REG[k].n} 최초 확보 보상`)}else warn.push(`${REG[k].n} 최초 확보 보상이 두 기기에서 모두 지급됐지만 정확한 양을 계산할 수 없어 그대로 두었습니다`)}
+  O.reg[k]=o}
+ // 확보 순번: 클라우드 순번 뒤로 이 기기의 새 확보를 시각순으로
+ {let ord=Math.max(0,...Object.keys(O.reg).filter(k=>!firstNew.includes(k)&&O.reg[k].st=="sec").map(k=>O.reg[k].ord||0));firstNew.sort((a,b)=>(O.reg[a].at||0)-(O.reg[b].at||0)).forEach(k=>{O.reg[k].ord=++ord});O.ord=ord}
+ // 심층
+ {const b=B.deep,l=L.deep,r=R.deep,o=O.deep;o.best=Math.max(l.best||0,r.best||0);o.top=Math.max(l.top||0,r.top||0);o.n=Math.max(0,cnt(b.n,l.n,r.n));o.first=[...new Set([...(r.first||[]),...(l.first||[])])].sort();
+  for(const t of l.first||[])if((r.first||[]).includes(t)&&!(b.first||[]).includes(t)){const g=bGot(DEEP.first(t),B,L);if(g){sub(g);dups.push(`${DEEP.n} ${DEEP.tiers[t].n} 최초 클리어 보상`)}else warn.push(`${DEEP.n} ${DEEP.tiers[t].n} 최초 클리어 보상이 두 기기에서 모두 지급됐지만 정확한 양을 계산할 수 없어 그대로 두었습니다`)}}
+ // 원정 허가 (최대 5). 같은 허가를 두 번 썼으면 충돌
+ {const x=cnt(B.xpN,L.xpN,R.xpN);if(x<0)neg.push("base.xpN");O.xpN=Math.max(0,Math.min(5,x))}
+ // 통계
+ for(const k of new Set([...Object.keys(L.st),...Object.keys(R.st)]))if(k!="got"){O.st[k]=Math.max(0,cnt(B.st[k],L.st[k],R.st[k])-(k=="up"?upOv:0))}
+ O.st.got=Object.assign({},R.st.got,L.st.got);
+ // 의뢰 (일반 · 장기): 합집합, 양쪽에서 받은 보상은 한 번 분량 회수 (보상은 고정값)
+ O.req.done=[...new Set([...R.req.done,...L.req.done])];
+ for(const id of L.req.done)if(R.req.done.includes(id)&&!B.req.done.includes(id)){const q=REQ_G.find(x=>x.id==id)||REQ_L.find(x=>x.id==id);if(q){sub(bGot(q.rw,B,L,1));dups.push(`의뢰 「${q.n}」 보상`)}}
+ // 주간 의뢰
+ {const kb=wkNum(B.wk.key),kl=wkNum(L.wk.key),kr=wkNum(R.wk.key);
+  if(kl!==kr){O.wk=bCl(kl>kr?L.wk:R.wk);if(upOv&&kl>kr&&kb===kl)O.wk.p.up=Math.max(0,(O.wk.p.up||0)-upOv)}
+  else{const bp=kb===kl?B.wk.p:{},bg=kb===kl?B.wk.got:[],p={};
+   for(const k of new Set([...Object.keys(L.wk.p),...Object.keys(R.wk.p)]))p[k]=Math.max(0,cnt(bp[k],L.wk.p[k],R.wk.p[k]));
+   if(upOv&&kb===kl&&p.up!=null)p.up=Math.max(0,p.up-upOv);
+   O.wk={key:R.wk.key,p,got:[...new Set([...R.wk.got,...L.wk.got])]};
+   for(const id of L.wk.got)if(R.wk.got.includes(id)&&!bg.includes(id)){const q=REQ_W.find(x=>x.id==id);if(q){sub(bGot(q.rw,B,L,1));dups.push(`주간 의뢰 「${q.n}」 보상`)}}}}
+ // 장식 · 표시 장식
+ O.deco=[...new Set([...R.deco,...L.deco])];O.show=bDf(L.show,B.show)?L.show:R.show;if(O.show&&!O.deco.includes(O.show))O.show=O.deco[0]||"";
+ // 생존자 배치: 생존자별로, 이 기기에서 옮겼으면 이 기기 위치 우선
+ if(!bDf(L.asg,B.asg))O.asg=bCl(R.asg);else if(!bDf(R.asg,B.asg))O.asg=bCl(L.asg);else{
+  const loc=a=>{const m={};for(const f in a)(a[f]||[]).forEach(n=>{if(m[n]==null)m[n]=f});return m},lb=loc(B.asg),ll=loc(L.asg),lr=loc(R.asg),where={};
+  for(const n of new Set([...Object.keys(ll),...Object.keys(lr),...Object.keys(lb)])){const w=ll[n]!==lb[n]?ll[n]:lr[n];if(w)where[n]=w}
+  const a={},put=(src,pri)=>{for(const f in src)for(const n of src[f]||[])if(where[n]===f&&pri(n)){(a[f]=a[f]||[]);if(!a[f].includes(n))a[f].push(n)}};
+  put(L.asg,n=>ll[n]!==lb[n]);put(R.asg,()=>true);put(L.asg,()=>true);
+  for(const f of new Set([...Object.keys(L.asg),...Object.keys(R.asg)]))if(!a[f])a[f]=[];
+  for(const f in a)if(FAC[f])a[f]=a[f].slice(0,slots(f,O.fac[f]||0));O.asg=a}
+ // 기록
+ O.log=[...R.log,...newL].sort((x,y)=>(y.at||0)-(x.at||0)).slice(0,60);
+ O.v=Math.max(L.v||1,R.v||1);
+ // 그 밖의(앞으로 생길) 항목: 이 기기가 바꿨으면 이 기기 값
+ const known=new Set(["v","res","fac","asg","reg","xpN","deep","st","req","wk","deco","show","log","ord"]);
+ for(const k of new Set([...Object.keys(L),...Object.keys(R)]))if(!known.has(k)&&bDf(L[k],B[k]))O[k]=bCl(L[k]);
+ for(const k in O.res)if(O.res[k]<0)neg.push("base."+k);
+ return {v:O,neg,dups,warn}}
+window.__bMerge=mergeBase;
+window.__bResName=k=>{const m=/^base\.(.+)$/.exec(k||"");if(!m)return k;return m[1]=="xpN"?"거점 원정 허가":RN[m[1]]?"거점 "+RN[m[1]][1]:k};
+window.__bSum=a=>{const b=a&&a.base;if(!isObj(b)||!isObj(b.fac)||!isObj(b.res))return "없음";return `${b.fac.hq||1}단계 · `+RES.map(r=>`${r[1]} ${b.res[r[0]]||0}`).join(" · ")};
 function give(o,m,raw){const b=base(),got={};for(const k in o){if(!RN[k]||!(o[k]>0))continue;const v=raw||k=="rec"?Math.round(o[k]*(m||1)):Math.round(o[k]*(m||1)*gainMul(k,b));b.res[k]=(b.res[k]||0)+v;got[k]=v}return got}
 function canPay(o){const b=base();return Object.entries(o).every(([k,v])=>(b.res[k]||0)>=v)}
 function pay(o){if(!canPay(o))return false;const b=base();for(const k in o)b.res[k]-=o[k];return true}
