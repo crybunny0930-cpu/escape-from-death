@@ -15303,8 +15303,28 @@ const DECO={
 // ---------- 저장 데이터 ----------
 function bBlank(){return {v:1,res:{food:120,parts:60,mat:150,data:0,rec:0},fac:{hq:1,food:1,ws:1,med:0,trn:0,com:0,def:0,lab:0},asg:{},reg:{res:{st:"found",n:0}},
  xpN:2,deep:{best:0,top:0,first:[],n:0},st:{up:0,exp:0,expOk:0,rep:0,win:0,got:{}},req:{done:[]},wk:{key:"",p:{},got:[]},deco:[],show:"",log:[],ord:0}}
-function base(){const a=bA();if(!a.base||typeof a.base!="object")a.base=bBlank();const b=a.base,z=bBlank();for(const k in z)if(b[k]==null)b[k]=z[k];
- for(const k in z.res)if(!(b.res[k]>=0))b.res[k]=0;for(const k of FK)if(!(b.fac[k]>=0))b.fac[k]=0;for(const k in z.st)if(b.st[k]==null)b.st[k]=z.st[k];
+// V387 F2: 저장 값 정리 (형식 · 범위만 보정하고 정상 값은 그대로 둠). o를 그 자리에서 고치고 돌려줌
+const isObj=x=>!!x&&typeof x=="object"&&!Array.isArray(x);
+const okNum=x=>typeof x=="number"&&isFinite(x);
+const nInt=(x,lo,hi,d)=>{if(!okNum(x))return d;x=Math.trunc(x);if(x<lo)x=lo;if(hi!=null&&x>hi)x=hi;return x};
+function bNorm(o){if(!isObj(o))return bBlank();const z=bBlank();
+ for(const k in z){if(o[k]==null){o[k]=z[k];continue}const d=z[k];if(Array.isArray(d)){if(!Array.isArray(o[k]))o[k]=d}else if(isObj(d)){if(!isObj(o[k]))o[k]=d}}
+ for(const k in z.res){const v=o.res[k];if(!(okNum(v)&&v>=0))o.res[k]=0}
+ for(const k of FK){const v=o.fac[k];o.fac[k]=okNum(v)?nInt(v,k=="hq"?1:0,5,0):z.fac[k]}
+ o.xpN=nInt(o.xpN,0,5,z.xpN);o.ord=nInt(o.ord,0,null,0);if(typeof o.show!="string")o.show="";
+ for(const k in z.st)if(k!="got"){const v=o.st[k];if(!(okNum(v)&&v>=0))o.st[k]=0}if(!isObj(o.st.got))o.st.got={};
+ {const d=o.deep;d.best=nInt(d.best,0,3,0);d.top=nInt(d.top,0,null,0);d.n=nInt(d.n,0,null,0);d.first=Array.isArray(d.first)?[...new Set(d.first.filter(t=>Number.isInteger(t)&&t>=0&&t<3))]:[]}
+ for(const k of Object.keys(o.reg)){const r=o.reg[k];if(!isObj(r)){delete o.reg[k];continue}if(r.st!="sec"&&r.st!="found")r.st="found";r.n=nInt(r.n,0,null,0)}
+ if(!Array.isArray(o.req.done))o.req.done=[];o.req.done=[...new Set(o.req.done.filter(x=>typeof x=="string"))];
+ if(typeof o.wk.key!="string")o.wk.key="";if(!isObj(o.wk.p))o.wk.p={};for(const k in o.wk.p)if(!(okNum(o.wk.p[k])&&o.wk.p[k]>=0))o.wk.p[k]=0;if(!Array.isArray(o.wk.got))o.wk.got=[];o.wk.got=[...new Set(o.wk.got.filter(x=>typeof x=="string"))];
+ o.deco=[...new Set(o.deco.filter(x=>typeof x=="string"))];if(o.show&&!o.deco.includes(o.show))o.show="";
+ if(o.log.some(e=>!isObj(e)||typeof e.t!="string"||!okNum(e.at)))o.log=o.log.filter(e=>isObj(e)&&typeof e.t=="string"&&okNum(e.at));if(o.log.length>60)o.log=o.log.slice(0,60);
+ {const seen=new Set();for(const k of Object.keys(o.asg)){let a=o.asg[k];if(!Array.isArray(a))a=[];a=a.filter(n=>typeof n=="string"&&!seen.has(n));a.forEach(n=>seen.add(n));o.asg[k]=FAC[k]?a.slice(0,slots(k,o.fac[k])):a}}
+ return o}
+window.__bNorm=o=>bNorm(o);
+let bNormed=null; // 마지막으로 전체 정리한 거점 객체 (계정을 새로 불러오거나 동기화로 바뀌면 다시 정리)
+function base(){const a=bA();if(!isObj(a.base))a.base=bBlank();if(a.base!==bNormed){bNorm(a.base);bNormed=a.base}const b=a.base,z=bBlank();for(const k in z)if(b[k]==null)b[k]=z[k];
+ for(const k in z.res)if(!(okNum(b.res[k])&&b.res[k]>=0))b.res[k]=0;for(const k of FK)if(!okNum(b.fac[k]))b.fac[k]=z.fac[k];for(const k in z.st)if(b.st[k]==null)b.st[k]=z.st[k];
  for(const k in b.asg){if(!Array.isArray(b.asg[k]))b.asg[k]=[];b.asg[k]=b.asg[k].slice(0,slots(k,b.fac[k]))}
  RK.forEach(k=>{if(!b.reg[k]&&regOpen(b,k))b.reg[k]={st:"found",n:0}});
  const wk=wkKey();if(b.wk.key!==wk)b.wk={key:wk,p:{},got:[]};return b}
@@ -15418,7 +15438,7 @@ function sceneSVG(b){const L=k=>b.fac[k]||0,dc=b.show&&DECO[b.show];
 function prog(b){const fl=FK.reduce((s,k)=>s+(b.fac[k]||0),0)/(FK.length*5),rg=RK.filter(k=>sec(b,k)).length/RK.length,dp=(b.deep.best||0)/3;return Math.round((fl*.5+rg*.4+dp*.1)*100)}
 function tabHome(b){
  const facs=FK.map(k=>{const F=FAC[k],l=b.fac[k]||0,lk=F.st>b.fac.hq,c=upChk(k),as=(b.asg[k]||[]);return `<button class="bsfc ${lk?"lk":""} ${c.ok?"can":""}" data-bfac="${k}"><span class="bsfi">${F.ic}</span><span class="bsft"><b>${F.n}</b><small>${lk?`${F.st}단계 해금`:l?`Lv.${l}${eff(k,b)>l?` <em>(효과 ${eff(k,b)})</em>`:""}`:"미건설"}</small></span><span class="bsfa">${as.map(n=>{const i=ROSTER.findIndex(r=>r.n==n);return i>=0?ct(ROSTER[i]):""}).join("")}</span>${c.ok?'<i class="bsup">▲</i>':""}</button>`}).join("");
- const q=HQREQ[b.fac.hq+1],nxt=b.fac.hq<5?`<p class="dim">다음 단계 「${STG[b.fac.hq+1]}」: 지휘 본부 ${b.fac.hq+1}레벨 — ${q.reg.map(r=>`${REG[r].n} 확보 ${sec(b,r)?"✓":"✗"}`).join(" · ")}${q.fac?` · 방어 시설 ${q.fac.def}레벨 ${(b.fac.def||0)>=q.fac.def?"✓":"✗"}`:""} · 지역 기록 ${q.rec}</p>`:'<p class="dim">최종 단계에 도달했습니다. 반복 탐사와 심층 탐사로 계속 성장할 수 있습니다.</p>';
+ const q=HQREQ[b.fac.hq+1],nxt=b.fac.hq<5&&q?`<p class="dim">다음 단계 「${STG[b.fac.hq+1]}」: 지휘 본부 ${b.fac.hq+1}레벨 — ${q.reg.map(r=>`${REG[r].n} 확보 ${sec(b,r)?"✓":"✗"}`).join(" · ")}${q.fac?` · 방어 시설 ${q.fac.def}레벨 ${(b.fac.def||0)>=q.fac.def?"✓":"✗"}`:""} · 지역 기록 ${q.rec}</p>`:'<p class="dim">최종 단계에 도달했습니다. 반복 탐사와 심층 탐사로 계속 성장할 수 있습니다.</p>';
  return `<div class="bsscw">${sceneSVG(b)}</div><div class="bsgrid2"><div><h3>시설</h3><div class="bsfg">${facs}</div>${nxt}</div>
  <div class="bsside"><div class="pn bspn"><h3>거점 현황</h3><div class="syr"><span>전체 발전도</span><b>${prog(b)}%</b></div><div class="bsbar"><u style="width:${prog(b)}%"></u></div><div class="syr"><span>확보 지역</span><b>${RK.filter(k=>sec(b,k)).length} / ${RK.length}</b></div><div class="syr"><span>원정 허가</span><b>${b.xpN||0} / 5</b></div><div class="syr"><span>배치 생존자</span><b>${Object.values(b.asg).flat().length}명</b></div></div>
  <div class="pn bspn"><h3>최근 기록</h3>${b.log.slice(0,6).map(x=>`<div class="bslog"><small>${new Date(x.at).toLocaleDateString()}</small> ${esc(x.t)}</div>`).join("")||'<p class="dim">아직 기록이 없습니다. 주거 지역 확보부터 시작해 보세요.</p>'}</div></div></div>`}
@@ -15697,7 +15717,7 @@ function hud(b,mob,o){o=o||{};const i=I(),pct=i.prog(b);
  return `<div class="bm-hud"><div class="bm-id"><button class="bm-sq" id="bmBack" title="${o.fm?"거점 메인으로":"뒤로"} (Esc)">${ic("back",20)}</button>${o.fm?"":`<div class="bm-emb">${ic("hq",mob?26:34)}</div>`}<div class="bm-tt"><small class="bm-stamp">${o.fm?`LAST BASTION · FACILITY CONTROL <span class="bm-crumb">거점 메인 › 시설 관리</span>`:"LAST BASTION"}</small><div class="bm-trow"><h1>${o.fm?"시설 관리":i.STG[b.fac.hq]}</h1><div class="bm-stg"><small>STAGE ${b.fac.hq} / 5</small><span class="bm-pips">${R(5,j=>`<i class="${j<b.fac.hq?"on":""}"></i>`)}</span></div></div><p>${o.fm?`거점 ${b.fac.hq}단계 「${i.STG[b.fac.hq]}」 · 전체 발전도 ${pct}%`:`최후의 거점 · 지휘 본부 Lv.${b.fac.hq} · 전체 발전도 ${pct}%`}</p></div></div>
  <div class="bm-res">${i.RES.map(r=>`<div class="bm-chip" style="--c:${RCOL[r[0]]}"><span class="bm-well sm">${ic(RICON[r[0]],20)}</span><span><small>${r[1]}</small><b>${(b.res[r[0]]||0).toLocaleString()}</b></span></div>`).join("")}${o.fm?"":`<i class="bm-div"></i><button class="bm-sq" id="bmArc" title="수집 · 기록">${ic("archive",20)}</button><button class="bm-sq" id="bmSet" title="설정">${ic("settings",20)}</button>`}</div></div>`}
 function nextStrip(b){const i=I();if(b.fac.hq>=5)return `<div class="bm-ns"><small class="bm-stamp">FINAL STAGE</small><b>「${i.STG[5]}」 달성</b><span class="bm-nsd"></span><span>반복 탐사 · 심층 탐사로 계속 성장할 수 있습니다</span></div>`;
- const q=i.HQREQ[b.fac.hq+1],it=[...q.reg.map(r=>({t:`${i.REG[r].n} 확보`,ok:i.sec(b,r),reg:r})),...Object.entries(q.fac||{}).map(([f,v])=>({t:`${i.FAC[f].n} ${v}레벨`,ok:(b.fac[f]||0)>=v})),{t:`지역 기록 ${q.rec}`,ok:(b.res.rec||0)>=q.rec}];
+ const q=i.HQREQ[b.fac.hq+1];if(!q)return "";const it=[...q.reg.map(r=>({t:`${i.REG[r].n} 확보`,ok:i.sec(b,r),reg:r})),...Object.entries(q.fac||{}).map(([f,v])=>({t:`${i.FAC[f].n} ${v}레벨`,ok:(b.fac[f]||0)>=v})),{t:`지역 기록 ${q.rec}`,ok:(b.res.rec||0)>=q.rec}];
  return `<div class="bm-ns"><small class="bm-stamp">NEXT STAGE</small><b>${b.fac.hq+1}단계 「${i.STG[b.fac.hq+1]}」</b><span class="bm-nsd"></span>${it.map(x=>`<span class="bm-nsi ${x.ok?"ok":""}" ${x.reg&&!x.ok?`data-bmreg="${x.reg}" role="button"`:""}>${x.ok?ic("check",14):"<i></i>"}${x.t}</span>`).join("")}</div>`}
 function mapPanel(b,inTabs){const i=I(),SIDE=window.__HUB("SIDE");const lines=[["base","res"],["res","com"],["com","hos"],["com","ind"],["hos","mil"],["ind","mil"],["mil","port"],["mil","lab"]],P=k=>k=="base"?{x:160,y:400}:i.REG[k];
  const st=k=>{const r=b.reg[k];return !r?"un":SIDE&&SIDE.kind=="base"&&SIDE.id==k?"run":r.st=="sec"?"sec":"found"};
